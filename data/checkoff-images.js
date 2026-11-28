@@ -48,6 +48,15 @@ window.CHECKOFF_IMAGES = {
    "src": "img/checkoffs/blood-04.webp"
   },
   {
+   "n": 5,
+   "title": "Explain what to report",
+   "keys": [
+    "patient"
+   ],
+   "alt": "The nurse explains which symptoms to report: chills, itching, breathing trouble, feeling unwell.",
+   "src": "img/checkoffs/blood-05.webp"
+  },
+  {
    "n": 6,
    "title": "Prepare the filtered set",
    "keys": [

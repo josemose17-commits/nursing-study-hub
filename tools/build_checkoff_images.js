@@ -33,6 +33,19 @@ const MAP = {
     9: ['Confirm actual delivery', ['observe'], 'With the infusion started, the nurse checks the IV site and the patient.'],
     10: ['Complete the dose and reassess', ['complete'], 'The secondary bag is empty, the primary infusion is running again, and the nurse documents.'],
   },
+  blood: {
+    1: ['Review the prescription and consent', ['order', 'consent', 'premed'], 'The nurse reviews the order, the signed consent and the hemoglobin result.'],
+    2: ['Assess before collection/start', ['access', 'collect'], 'Baseline vital signs and lung sounds are taken and the IV checked before the blood is brought.'],
+    3: ['Verify at the bedside', ['second-check', 'stated-id', 'band-id', 'form-id', 'unit-id', 'compatibility', 'sign'], 'Two nurses at the bedside compare the blood bag label with the wristband and paperwork.'],
+    4: ['Resolve every discrepancy', ['mismatch'], 'Holding the unhung blood bag, the nurse calls the blood bank about a mismatch.'],
+    5: ['Explain what to report', ['patient'], 'The nurse explains which symptoms to report: chills, itching, breathing trouble, feeling unwell.'],
+    6: ['Prepare the filtered set', ['ppe', 'clamps', 'uncover', 'saline', 'prime'], 'Gloved, the nurse spikes normal saline with the Y-type filtered blood set and primes it.'],
+    7: ['Start at the prescribed initial rate', ['label', 'start', 'start-time'], 'The blood is spiked on the other arm of the Y and started slowly.'],
+    8: ['Observe closely for the first 15 minutes', ['early-watch'], 'The nurse stays with the patient for the first 15 minutes and rechecks vital signs.'],
+    9: ['Respond to symptoms at once', ['react'], 'The patient feels unwell; the nurse immediately closes the clamp on the blood line.'],
+    10: ['Continue and reassess', ['observations', 'next-unit'], 'With the patient stable, the rate is set as ordered and observation continues within the time limit.'],
+    11: ['Finish and record', ['finish', 'dispose'], 'The transfusion is finished; final vital signs, documentation and teaching about later symptoms.'],
+  },
 };
 
 const dir = path.join(ROOT, 'img/checkoffs'), out = {};

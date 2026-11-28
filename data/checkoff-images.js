@@ -3,6 +3,42 @@
 window.CHECKOFF_IMAGES = {
  "blood": [
   {
+   "n": 1,
+   "title": "Review the prescription and consent",
+   "keys": [
+    "order",
+    "consent",
+    "premed"
+   ],
+   "alt": "The nurse reviews the order, the signed consent and the hemoglobin result.",
+   "src": "img/checkoffs/blood-01.webp"
+  },
+  {
+   "n": 2,
+   "title": "Assess before collection/start",
+   "keys": [
+    "access",
+    "collect"
+   ],
+   "alt": "Baseline vital signs and lung sounds are taken and the IV checked before the blood is brought.",
+   "src": "img/checkoffs/blood-02.webp"
+  },
+  {
+   "n": 3,
+   "title": "Verify at the bedside",
+   "keys": [
+    "second-check",
+    "stated-id",
+    "band-id",
+    "form-id",
+    "unit-id",
+    "compatibility",
+    "sign"
+   ],
+   "alt": "Two nurses at the bedside compare the blood bag label with the wristband and paperwork.",
+   "src": "img/checkoffs/blood-03.webp"
+  },
+  {
    "n": 4,
    "title": "Resolve every discrepancy",
    "keys": [
@@ -23,6 +59,26 @@ window.CHECKOFF_IMAGES = {
    ],
    "alt": "Gloved, the nurse spikes normal saline with the Y-type filtered blood set and primes it.",
    "src": "img/checkoffs/blood-06.webp"
+  },
+  {
+   "n": 7,
+   "title": "Start at the prescribed initial rate",
+   "keys": [
+    "label",
+    "start",
+    "start-time"
+   ],
+   "alt": "The blood is spiked on the other arm of the Y and started slowly.",
+   "src": "img/checkoffs/blood-07.webp"
+  },
+  {
+   "n": 8,
+   "title": "Observe closely for the first 15 minutes",
+   "keys": [
+    "early-watch"
+   ],
+   "alt": "The nurse stays with the patient for the first 15 minutes and rechecks vital signs.",
+   "src": "img/checkoffs/blood-08.webp"
   },
   {
    "n": 9,

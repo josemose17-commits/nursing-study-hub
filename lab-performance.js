@@ -21,6 +21,24 @@
         list.map(p => '<a href="' + esc(p.src) + '" target="_blank" rel="noopener">' + picHTML(p, 'lp-pic') + '</a>').join('') + '</div></section>';
     }
     function navigate(hash) { if (location.hash === hash) ctx.render(true); else location.hash = hash; }
+    // What the printed check-off sheet says for this checkpoint, or a must-do label when the sheet does not print it.
+    function sheetWords(step) { return step.covers.map(id => rows[id] && rows[id].label).filter(Boolean); }
+    function sheetHTML(step) {
+      const w = sheetWords(step);
+      return w.length ? '<p class="lp-sheet"><b>On your sheet:</b> ' + w.map(x => '“' + esc(x) + '”').join(' · ') + '</p>' : '<p class="lp-sheet lp-mustdo"><b>Must-do · not printed on your sheet.</b> Do it anyway: skipping it is unsafe.</p>';
+    }
+    function firstSentence(t, n = 110) { const m = String(t).match(/^.*?[.!?](\s|$)/); let x = (m ? m[0] : String(t)).trim(); return x.length > n ? x.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : x; }
+    function whereIs(station, o, step) {
+      const i = station.steps.findIndex(x => x.id === step.id), k = station.steps.findIndex(x => x.id === o.id), n = station.steps.length;
+      const pos = 'Step ' + (k + 1) + ' of ' + n + (o.phase !== step.phase ? ' · ' + o.phase + ' phase' : '');
+      return k < i ? pos + ' · already done ' + (i - k === 1 ? 'just before' : (i - k) + ' steps before') + ' this one' : pos + ' · comes ' + (k - i === 1 ? 'right after' : (k - i) + ' steps after') + ' this one';
+    }
+    function optionsHTML(station, step, picked) {
+      const others = nextOptions(station, step).filter(o => o.id !== step.id);
+      return '<div class="lp-why-not"><h3>The other options, and when they happen</h3>' + others.map(o =>
+        '<div class="lp-opt' + (o.id === picked ? ' lp-opt-picked' : '') + '"><p class="lp-opt-title"><b>' + esc(o.title) + '</b>' + (o.id === picked ? ' <span class="sp-pill lp-pill-you">Your pick</span>' : '') + '</p><p class="lp-where">' + esc(whereIs(station, o, step)) + '</p>' +
+        '<p>' + esc(o.action) + '</p>' + sheetHTML(o) + '<p class="sp-dim"><b>Why it matters:</b> ' + esc(o.why) + '</p></div>').join('') + '</div>';
+    }
     function sourceText(step) {
       return step.covers.length ? step.covers.map(id => { const r = rows[id]; return 'p. ' + r.page + ' · ' + r.location; }).join('; ') : 'Added to make the procedure safe/complete; not a separate printed checklist row';
     }
@@ -65,7 +83,7 @@
         (S.runHistory.length ? '<details><summary>Completed whole-procedure runs (' + S.runHistory.length + ')</summary><ul>' + S.runHistory.slice(-10).reverse().map(h => '<li>' + esc(core.stations[h.station].title) + ': ' + h.counts.independent + '/' + h.total + ' independently recalled; ' + (h.counts.prompted+h.counts.missed+h.counts.sequence) + ' need practice; ' + h.counts['not-applicable'] + ' not in the scenario.</li>').join('') + '</ul><p class="sp-dim">The latest 30 complete self-reviews are kept. These are self-reports, not faculty passes.</p></details>' : '') + '</section>';
     }
     function guideSteps(st) {
-      return '<p class="sp-note"><b>One practical flow, complete content.</b> You may group related checks or use another safe order. The checklist coverage below shows where each numbered row is represented. “Explain when asked” items are printed objectives rather than extra physical actions.</p><ol class="sp-steps">' + st.steps.map((step,i) => '<li id="lp-step-' + step.id + '">' + (i === 0 || st.steps[i-1].phase !== step.phase ? '<p class="lp-phase">' + esc(step.phase) + '</p>' : '') + '<h3>' + esc(step.title) + '</h3>' + (step.safety ? '<span class="sp-pill">Safety checkpoint</span>' : '') + (step.viva ? '<span class="sp-pill">Printed goal / objective</span>' : '') + '<p>' + esc(step.action) + '</p>' + (step.note ? '<p class="sp-note">' + esc(step.note) + '</p>' : '') + '<details><summary>Why, example words and checklist source</summary><p><b>Why:</b> ' + esc(step.why) + '</p>' + (step.say ? '<p><b>Say:</b> “' + esc(step.say) + '”</p>' : '') + '<p class="sp-dim">' + esc(sourceText(step)) + '</p></details></li>').join('') + '</ol>';
+      return '<p class="sp-note"><b>One practical flow, complete content.</b> You may group related checks or use another safe order. The checklist coverage below shows where each numbered row is represented. “Explain when asked” items are printed objectives rather than extra physical actions.</p><ol class="sp-steps">' + st.steps.map((step,i) => '<li id="lp-step-' + step.id + '">' + (i === 0 || st.steps[i-1].phase !== step.phase ? '<p class="lp-phase">' + esc(step.phase) + '</p>' : '') + '<h3>' + esc(step.title) + '</h3>' + (step.safety ? '<span class="sp-pill">Safety checkpoint</span>' : '') + (step.viva ? '<span class="sp-pill">Printed goal / objective</span>' : '') + (step.added ? '<span class="sp-pill lp-pill-must">Must-do · not on your sheet</span>' : '') + '<p>' + esc(step.action) + '</p>' + (step.added ? '' : sheetHTML(step)) + (step.note ? '<p class="sp-note">' + esc(step.note) + '</p>' : '') + '<details><summary>Why, example words and checklist source</summary><p><b>Why:</b> ' + esc(step.why) + '</p>' + (step.say ? '<p><b>Say:</b> “' + esc(step.say) + '”</p>' : '') + '<p class="sp-dim">' + esc(sourceText(step)) + '</p></details></li>').join('') + '</ol>';
     }
     function coverageHTML(st) {
       if (!st.requirements.length) return '<section class="sp-panel"><h2>Checklist coverage</h2><p>The manual’s IV/piggyback heading is followed by IV push steps, so there are no secondary-infusion rows to match here. This station remains a clearly identified supplement pending faculty clarification.</p></section>';
@@ -86,13 +104,13 @@
       const previous = f.index ? core.steps[f.items[f.index-1].sid] : null;
       const fullIndex = station.steps.findIndex(s => s.id === step.id), anchor = fullIndex > 0 ? station.steps[fullIndex-1] : null;
       const weakContext = (anchor ? 'In this station’s practice flow, this checkpoint follows: ' + anchor.title + '.' : 'This is the beginning of this station’s practice flow.') + ' Pick the action that comes next. This queue skips other steps; it is not a complete bedside procedure.';
-      wrap('What comes next?','<section class="sp-panel"><p class="sp-dim">' + esc(station.title) + ' · ' + (f.index+1) + '/' + f.items.length + (f.mode === 'weak' ? ' selected weak steps' : ' checkpoints') + '</p><progress value="' + f.index + '" max="' + f.items.length + '" aria-label="Procedure recall position"></progress><p class="lp-phase">' + esc(step.phase) + '</p><p>' + esc(f.mode === 'weak' ? weakContext : previous && previous.station === step.station ? 'Last checkpoint: ' + previous.title + '. Which action comes next?' : 'Start from the beginning. Which action comes first?') + '</p>' +
+      wrap('What comes next?','<section class="sp-panel"><p class="sp-dim">' + esc(station.title) + ' · ' + (f.index+1) + '/' + f.items.length + (f.mode === 'weak' ? ' selected weak steps' : ' checkpoints') + '</p><progress value="' + f.index + '" max="' + f.items.length + '" aria-label="Procedure recall position"></progress><p class="lp-phase">' + esc(step.phase) + '</p>' + (f.mode !== 'weak' && previous && previous.station === step.station ? '<div class="lp-done"><p class="sp-dim">You just finished:</p><p><b>' + esc(previous.title) + '</b></p><p>' + esc(previous.action) + '</p>' + sheetHTML(previous) + '</div><p><b>What do you do next?</b></p>' : '<p>' + esc(f.mode === 'weak' ? weakContext : 'You are at the very start of ' + station.title + ', before touching anything. What do you do first?') + '</p>') +
         (item.hint && !item.rating ? '<p class="sp-note"><b>Hint, why this step matters:</b> ' + esc(step.why) + '</p>' : '') +
         '<p class="sp-dim">' + (item.rating ? '' : 'Tap the action that comes next.') + '</p><div class="lp-choices">' + nextOptions(station, step).map(o => {
           const picked = item.note.indexOf('pick:') === 0 ? item.note.slice(5) : '', cls = item.rating ? (o.id === step.id ? ' lp-right' : o.id === picked ? ' lp-wrong' : '') : '';
-          return '<button type="button" class="lp-choice' + cls + '" data-performance="flow-pick" data-sid="' + esc(o.id) + '"' + (item.rating ? ' disabled' : '') + '>' + esc(o.title) + '</button>';
+          return '<button type="button" class="lp-choice' + cls + '" data-performance="flow-pick" data-sid="' + esc(o.id) + '"' + (item.rating ? ' disabled' : '') + '><b>' + esc(o.title) + '</b><span class="lp-choice-detail">' + esc(firstSentence(o.action)) + '</span></button>';
         }).join('') + '</div>' +
-        (!item.rating ? '<div class="sp-row">' + B('Give me a small hint','flow-hint','',item.hint) + '</div>' : '<div class="sp-reveal"><p class="lp-verdict" role="status">' + (item.rating === 'independent' ? 'Correct' : item.rating === 'prompted' ? 'Correct, with a hint' : 'Not quite. The next step is:') + '</p><h2>' + esc(step.title) + '</h2>' + picHTML(picFor(step), 'lp-pic lp-pic-answer') + explain(step) + '</div>') +
+        (!item.rating ? '<div class="sp-row">' + B('Give me a small hint','flow-hint','',item.hint) + '</div>' : '<div class="sp-reveal"><p class="lp-verdict" role="status">' + (item.rating === 'independent' ? 'Correct' : item.rating === 'prompted' ? 'Correct, with a hint' : 'Not quite. The next step is:') + '</p><h2>' + esc(step.title) + '</h2>' + picHTML(picFor(step), 'lp-pic lp-pic-answer') + '<p class="lp-where">' + esc('Step ' + (station.steps.findIndex(x => x.id === step.id) + 1) + ' of ' + station.steps.length + ' · ' + step.phase + ' phase') + '</p>' + sheetHTML(step) + explain(step) + optionsHTML(station, step, item.note.indexOf('pick:') === 0 ? item.note.slice(5) : '') + '</div>') +
         '<div class="sp-row lp-bottom">' + B('Previous checkpoint','flow-prev','',f.index===0) + B(f.index===f.items.length-1 ? 'Finish next-step practice' : 'Next checkpoint','flow-next','',!item.rating) + link('Pause / practice home','#practice') + '</div></section>',true);
     }
     function runRoute(st) {

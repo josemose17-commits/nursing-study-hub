@@ -241,11 +241,11 @@
     ['Check all cranial nerves every 5 minutes', 'Not indicated; focus on ABCs and orientation.']], 0,
     'After ECT: **ABCs**, vital signs and **reorientation** during post-ictal confusion.');
   q('bp-seclusion', B, 'Before seclusion is used for a client in mania, what must the documentation show? Select all that apply.', [
-    ['A substantial risk of harm to self or others', 'Correct.'],
-    ['The client is unable to control their actions', 'Correct.'],
-    ['Less restrictive measures have failed', 'Correct.'],
-    ['The client refuses to follow lights-out', 'Rule-breaking alone does not justify seclusion.'],
-    ['The unit is short-staffed tonight', 'Staffing is never a reason for seclusion.']], [0, 1, 2],
+    ['A substantial risk of harm to self or others', 'Correct. Imminent risk of harm is the reason seclusion is allowed at all.'],
+    ['The client is unable to control their actions', 'Correct. Seclusion is only for a client who can’t control their behavior; the note must describe that behavior.'],
+    ['Less restrictive measures have failed', 'Correct. Talking down, PRN medication and a quiet room must be tried (and documented) first.'],
+    ['The client refuses to follow lights-out', 'Breaking a unit rule is not dangerous behavior. Seclusion is never a consequence for rule-breaking.'],
+    ['The unit is short-staffed tonight', 'Seclusion is never used for staff convenience or staffing shortages.']], [0, 1, 2],
     'Seclusion or restraint requires documented **substantial risk of harm**, **inability to control actions** and **failure of other measures**.');
   q('bp-maint', B, 'Which teaching best helps prevent relapse in bipolar disorder?', [
     ['Keep regular sleep, meals and daily routines', 'Correct: regularity stabilizes mood (social rhythm).'],
@@ -254,10 +254,10 @@
     ['Replace mood stabilizers with omega-3 supplements', 'Omega-3s have no evidence for mania.']], 0,
     'Teach the recurrent nature, warning signs and **regularity of sleep, meals, exercise and activities**.');
   q('bp-ipsrt', B, 'Which therapy aims to stabilize daily routines and relationships to prevent bipolar relapse?', [
-    ['Interpersonal and social rhythm therapy', 'Correct.'],
-    ['Family-focused therapy', 'This improves communication among family members.'],
-    ['Cognitive-behavioral therapy', 'CBT targets adherence, early warning signs and thinking patterns.'],
-    ['Systematic desensitization', 'A behavior therapy for phobias.']], 0,
+    ['Interpersonal and social rhythm therapy', 'Correct. Regular sleep, meals and activity plus steadier relationships protect against mood episodes.'],
+    ['Family-focused therapy', 'Family-focused therapy teaches the family about the illness and improves communication; it isn’t centered on daily rhythms.'],
+    ['Cognitive-behavioral therapy', 'CBT targets thinking patterns, early warning signs and taking medication; it doesn’t focus on regular sleep and daily routines.'],
+    ['Systematic desensitization', 'Systematic desensitization gradually exposes a person to a feared object; it treats phobias, not bipolar disorder.']], 0,
     '**Interpersonal and social rhythm therapy** regulates routines and relationships.');
 
   // ---------- depressive disorders ----------
@@ -268,10 +268,10 @@
     ['Alogia', 'Alogia is poverty of speech.']], 0,
     '**Anhedonia** (without pleasure) is one of the two core symptoms of MDD.');
   q('dp-psychomotor', D, 'A client with depression walks, moves and answers very slowly. Which term should the nurse document?', [
-    ['Psychomotor retardation', 'Correct.'],
-    ['Psychomotor agitation', 'Agitation is restless, increased movement.'],
-    ['Flat affect', 'Flat affect is reduced emotional expression, not slowed movement.'],
-    ['Catatonic excitement', 'That is purposeless overactivity.']], 0,
+    ['Psychomotor retardation', 'Correct. Slowed walking, movement and speech are psychomotor retardation, common in severe depression.'],
+    ['Psychomotor agitation', 'Agitation is the opposite: pacing, hand-wringing and restlessness.'],
+    ['Flat affect', 'Flat affect is little emotional expression on the face; it doesn’t describe slowed movement.'],
+    ['Catatonic excitement', 'Catatonic excitement is purposeless overactivity, the opposite of slowing.']], 0,
     '**Psychomotor retardation** is slowed thought and movement.');
   q('dp-veg', D, 'Which assessment finding in a client with major depression is a vegetative sign?', [
     ['Hypersomnia', 'Correct: a change in a basic body function (sleep).'],
@@ -298,10 +298,10 @@
     ['2 years', 'Two years applies to adults.']], 0,
     'Persistent depressive disorder (dysthymia): **2 years** in adults, **1 year** in children and teens.');
   q('dp-pmdd', D, 'Mood swings, irritability and poor concentration start the week before menses and ease when menstruation begins. Which disorder fits?', [
-    ['Premenstrual dysphoric disorder', 'Correct.'],
-    ['Cyclothymic disorder', 'Cyclothymia is not tied to the menstrual cycle.'],
-    ['Persistent depressive disorder', 'PDD is present most days, not cyclically.'],
-    ['Substance-induced depressive disorder', 'No substance is involved.']], 0,
+    ['Premenstrual dysphoric disorder', 'Correct. Symptoms in the week before menses that ease once it starts are PMDD.'],
+    ['Cyclothymic disorder', 'Cyclothymia is 2 years of mild ups and downs, not tied to the menstrual cycle.'],
+    ['Persistent depressive disorder', 'PDD is a low mood most days for at least 2 years; it doesn’t come and go with the menstrual cycle.'],
+    ['Substance-induced depressive disorder', 'This needs a drug or medication causing the symptoms; none is mentioned.']], 0,
     '**PMDD** symptoms cluster in the last week before menses and fade with its onset.');
   q('dp-silent', D, 'A client with severe depression sits silently during a one-to-one session. What is the best approach?', [
     ['Sit with the client and make simple observations', 'Correct: presence plus observations reinforces reality without pressure.'],
@@ -316,17 +316,17 @@
     ['“When did you first start feeling this sad?”', 'History matters, but suicide risk comes first.']], 0,
     '**Safety is always the priority**: assess suicide risk first.');
   q('dp-phase', D, 'How long does the continuation phase of depression treatment usually last?', [
-    ['4 to 9 months', 'Correct.'],
-    ['6 to 12 weeks', 'That is the acute phase.'],
-    ['1 year or more', 'That is the maintenance phase.'],
-    ['2 weeks', 'Too short for any phase.']], 0,
+    ['4 to 9 months', 'Correct. The continuation phase keeps the medicine going 4–9 months after symptoms improve to prevent relapse.'],
+    ['6 to 12 weeks', '6–12 weeks is the acute phase, when the goal is to get symptoms under control.'],
+    ['1 year or more', '1 year or more is the maintenance phase, used to prevent relapse after recovery.'],
+    ['2 weeks', '2 weeks is too short for any phase; antidepressants often take 2–4 weeks just to start working.']], 0,
     'Phases: **acute 6–12 weeks**, **continuation 4–9 months**, **maintenance 1 year or more**.');
   q('dp-ssri-se', D, 'A client is starting an SSRI. Which effects should the nurse include in teaching? Select all that apply.', [
-    ['Sexual dysfunction', 'Correct: often the most bothersome effect.'],
-    ['Nausea or loose stools', 'Correct: common GI effects.'],
-    ['Sleep changes or agitation', 'Correct.'],
-    ['A tyramine-free diet', 'Tyramine restriction is for MAOIs.'],
-    ['Hypertensive crisis with aged cheese', 'That is an MAOI interaction.']], [0, 1, 2],
+    ['Sexual dysfunction', 'Correct. Lower libido or delayed orgasm is common and is a frequent reason people stop SSRIs.'],
+    ['Nausea or loose stools', 'Correct. Extra serotonin in the gut causes nausea and loose stools, often early.'],
+    ['Sleep changes or agitation', 'Correct. SSRIs can cause insomnia, sleepiness or jitteriness, especially early on.'],
+    ['A tyramine-free diet', 'Tyramine restriction is for MAOIs (like phenelzine), not SSRIs.'],
+    ['Hypertensive crisis with aged cheese', 'The cheese–hypertensive crisis interaction is an MAOI problem; SSRIs don’t cause it.']], [0, 1, 2],
     'SSRI effects: agitation, anxiety, sleep change, tremor, **sexual dysfunction**, headache, sweating, weight change, nausea, loose stools.');
   q('dp-ect-ind', D, 'For which client is ECT most likely to be the primary treatment?', [
     ['Severe depression with dehydration and not eating', 'Correct: ECT works quickly when the body is at risk.'],
@@ -347,16 +347,16 @@
     ['Significant weight gain', 'Not a typical VNS effect.']], 0,
     '**VNS**: voice alteration (about 60%), neck pain, cough, numbness and shortness of breath that lessen over time.');
   q('dp-light', D, 'Which treatment is first line for seasonal affective disorder?', [
-    ['Light therapy', 'Correct.'],
-    ['Deep brain stimulation', 'An invasive option for treatment-resistant depression.'],
-    ['Electroconvulsive therapy', 'Reserved for severe or resistant depression.'],
-    ['St. John’s wort', 'Used for mild to moderate depression, not first line for SAD.']], 0,
+    ['Light therapy', 'Correct. Daily bright-light exposure, usually in the morning, is first line for seasonal depression.'],
+    ['Deep brain stimulation', 'Deep brain stimulation is surgery reserved for depression that hasn’t responded to other treatment.'],
+    ['Electroconvulsive therapy', 'ECT is for severe or treatment-resistant depression, not first line for SAD.'],
+    ['St. John’s wort', 'St. John’s wort is an herbal product for mild depression with many drug interactions; it isn’t first line for SAD.']], 0,
     '**Light therapy** is first line for SAD and is as effective as medicine for it.');
   q('dp-sjw', D, 'A client taking sertraline wants to add St. John’s wort. What should the nurse teach?', [
-    ['It can cause serotonin syndrome when combined with sertraline', 'Correct.'],
-    ['It is safe to combine with sertraline because it is a natural product', 'Natural products can still interact.'],
-    ['It works best for severe depression with psychosis', 'It is used for mild to moderate depression.'],
-    ['It requires the same diet restrictions as an MAOI', 'There is no tyramine diet for St. John’s wort.']], 0,
+    ['It can cause serotonin syndrome when combined with sertraline', 'Correct. Both raise serotonin; together they can cause serotonin syndrome.'],
+    ['It is safe to combine with sertraline because it is a natural product', '“Natural” doesn’t mean safe: St. John’s wort raises serotonin and interacts with many drugs.'],
+    ['It works best for severe depression with psychosis', 'It has some evidence only for mild to moderate depression, never psychotic depression.'],
+    ['It requires the same diet restrictions as an MAOI', 'There is no tyramine diet for St. John’s wort; the danger is combining it with serotonergic drugs.']], 0,
     '**St. John’s wort** increases serotonin, norepinephrine and dopamine: risk of **serotonin syndrome** with an SSRI.');
   q('dp-ppd', D, 'The lecture slides name brexanolone (Zulresso) as the only drug for postpartum depression. What is the current fact?', [
     ['Withdrawn in the US in 2025; oral zuranolone is now approved', 'Correct: zuranolone (Zurzuvae) was approved in 2023.'],
@@ -391,16 +391,16 @@
     ['Mild', 'Mild anxiety improves focus.']], 0,
     '**Severe**: perceptual field greatly reduced, confused automatic behavior, more body symptoms.');
   q('ax-panic-care', A, 'Which nursing action is best for a client at a panic level of anxiety?', [
-    ['Stay with the client in a quiet spot and speak calmly', 'Correct.'],
-    ['Leave the client alone in a dark room to calm down', 'Never leave a person in panic alone.'],
-    ['Keep up a steady stream of conversation as a distraction', 'Constant talk overloads; listen instead.'],
-    ['Teach a new breathing technique step by step', 'New learning is not possible at panic level.']], 0,
+    ['Stay with the client in a quiet spot and speak calmly', 'Correct. Your calm presence, fewer stimuli and short clear statements lower panic.'],
+    ['Leave the client alone in a dark room to calm down', 'A person in panic feels terror and can’t calm themselves; being left alone increases fear and risk.'],
+    ['Keep up a steady stream of conversation as a distraction', 'At panic level the client can’t process much; constant talk overloads them. Use short, calm statements.'],
+    ['Teach a new breathing technique step by step', 'At panic level the client can’t learn anything new. Guide simple breathing; teach later.']], 0,
     'At panic level: **stay**, low calm voice, short clear repeated statements, fewer stimuli, **listen for themes**.');
   q('ax-agora', A, 'A client avoids buses, crowds and stores because escape might be difficult or embarrassing. Which disorder fits?', [
-    ['Agoraphobia', 'Correct.'],
-    ['Social anxiety disorder', 'Social anxiety centers on being judged by others.'],
-    ['Specific phobia', 'A specific phobia targets one object or situation.'],
-    ['Generalized anxiety disorder', 'GAD is broad excessive worry for months.']], 0,
+    ['Agoraphobia', 'Correct. Avoiding places where escape could be hard or embarrassing (buses, crowds, stores) is agoraphobia.'],
+    ['Social anxiety disorder', 'Social anxiety is fear of being judged or embarrassed by people, not fear of being unable to escape.'],
+    ['Specific phobia', 'A specific phobia is fear of one thing (dogs, heights), not many places where escape is hard.'],
+    ['Generalized anxiety disorder', 'GAD is constant worry about many everyday things, not avoiding places.']], 0,
     '**Agoraphobia**: fear of places or situations where escape might be hard or embarrassing.');
   q('ax-desens', A, 'A client afraid of dogs looks at pictures, then videos, then a real dog while practicing relaxation. Which therapy is this?', [
     ['Systematic desensitization', 'Correct: graded exposure with relaxation.'],
@@ -415,17 +415,17 @@
     ['Relaxation training', 'No relaxation technique is being taught.']], 0,
     'The two closest choices are flooding and ERP. The lecture answer is **flooding** because the exposure lasts the whole hour.');
   q('ax-erp', A, 'Which is the first-line cognitive-behavioral treatment for obsessive-compulsive behaviors?', [
-    ['Exposure and response prevention', 'Correct.'],
-    ['Flooding', 'Used, but not first line.'],
-    ['Thought stopping', 'Not first line for OCD.'],
-    ['Modeling', 'Not first line for OCD.']], 0,
+    ['Exposure and response prevention', 'Correct. Facing the trigger without doing the ritual teaches that anxiety falls on its own.'],
+    ['Flooding', 'Flooding exposes a person to the full fear all at once; it is sometimes used, but ERP is first line for OCD.'],
+    ['Thought stopping', 'Thought stopping (telling yourself “stop”) has weak evidence and can make obsessions stronger.'],
+    ['Modeling', 'Modeling (watching someone else do the behavior) can support treatment, but isn’t the first-line OCD therapy.']], 0,
     '**ERP**: face the trigger without doing the ritual, and learn that anxiety fades anyway.');
   q('ax-ocd-care', A, 'Which nursing interventions belong in the care of a client who spends hours on rituals? Select all that apply.', [
-    ['Schedule bathroom breaks and watch for UTIs', 'Correct: rituals can keep clients from voiding.'],
-    ['Monitor the skin for damage from washing or picking', 'Correct.'],
-    ['Stop all rituals abruptly on admission', 'Abruptly stopping rituals spikes anxiety.'],
-    ['Limit fluids to reduce trips to the bathroom', 'This raises UTI and dehydration risk.'],
-    ['Remove all personal items from the room', 'Not an OCD intervention.']], [0, 1],
+    ['Schedule bathroom breaks and watch for UTIs', 'Correct. Rituals can keep clients from voiding; scheduled breaks protect the bladder.'],
+    ['Monitor the skin for damage from washing or picking', 'Correct. Repeated washing or picking breaks down the skin and invites infection.'],
+    ['Stop all rituals abruptly on admission', 'Stopping rituals suddenly makes anxiety soar; they are limited gradually.'],
+    ['Limit fluids to reduce trips to the bathroom', 'Limiting fluids causes dehydration and raises UTI risk; it doesn’t treat the rituals.'],
+    ['Remove all personal items from the room', 'Removing belongings isn’t an OCD intervention and can raise anxiety.']], [0, 1],
     'Basic OCD care: promote self-care, **monitor skin**, teach **bathroom breaks**, watch for **UTIs**.');
   q('ax-ocd-meds', A, 'Which medicines are used to treat OCD? Select all that apply.', [
     ['SSRIs', 'Correct: FDA-approved for OCD.'],
@@ -435,22 +435,22 @@
     ['Methylphenidate', 'A stimulant for ADHD.']], [0, 1, 2, 3],
     'OCD medicines: **SSRIs**, **clomipramine**, **venlafaxine**, some antipsychotics.');
   q('ax-excor', A, 'Repeatedly picking at the skin on the face and hands until it is damaged describes which disorder?', [
-    ['Excoriation disorder', 'Correct.'],
-    ['Trichotillomania', 'That is hair pulling.'],
-    ['Body dysmorphic disorder', 'That is preoccupation with a perceived flaw in appearance.'],
-    ['Hoarding disorder', 'That is difficulty discarding items.']], 0,
+    ['Excoriation disorder', 'Correct. Repeated skin picking that causes damage is excoriation disorder.'],
+    ['Trichotillomania', 'Trichotillomania is repeated hair pulling, not skin picking.'],
+    ['Body dysmorphic disorder', 'BDD is preoccupation with a perceived flaw in appearance; picking can happen, but the core is the flaw.'],
+    ['Hoarding disorder', 'Hoarding is great difficulty throwing things away, not picking at skin.']], 0,
     '**Excoriation** (skin picking) and **trichotillomania** (hair pulling) are body-focused repetitive behaviors.');
   q('ax-defense', A, 'When does the use of defense mechanisms become maladaptive?', [
-    ['When immature defenses are overused', 'Correct.'],
-    ['Whenever a defense lowers anxiety', 'Lowering anxiety can be adaptive.'],
-    ['When a defense helps a person reach goals acceptably', 'That is adaptive use.'],
-    ['When the person is unaware of using a defense', 'Defenses are usually automatic and unconscious.']], 0,
+    ['When immature defenses are overused', 'Correct. Relying heavily on immature defenses (denial, projection) blocks dealing with problems.'],
+    ['Whenever a defense lowers anxiety', 'Lowering anxiety is what every defense does, and that can be healthy.'],
+    ['When a defense helps a person reach goals acceptably', 'Helping someone reach goals in an acceptable way is adaptive use, e.g., sublimation.'],
+    ['When the person is unaware of using a defense', 'Most defenses are unconscious by nature; being unaware doesn’t make one maladaptive.']], 0,
     'Defenses are **adaptive** when they help reach goals acceptably; **maladaptive** with overuse of immature defenses.');
   q('ax-setting', A, 'Where are most clients with anxiety disorders treated?', [
-    ['In community-based, outpatient care', 'Correct.'],
-    ['On an inpatient psychiatric unit', 'Inpatient admission is usually not required.'],
-    ['In long-term residential treatment programs', 'Not typical for anxiety disorders.'],
-    ['In the emergency department', 'Only for acute crises.']], 0,
+    ['In community-based, outpatient care', 'Correct. Most people with anxiety disorders are treated in outpatient and community settings.'],
+    ['On an inpatient psychiatric unit', 'Inpatient care is for safety risks or severe impairment, which most anxiety disorders don’t cause.'],
+    ['In long-term residential treatment programs', 'Residential treatment is uncommon for anxiety and used only for severe, complex cases.'],
+    ['In the emergency department', 'The ED handles a crisis such as a panic attack that looks like a heart attack, not ongoing treatment.']], 0,
     'Patients with anxiety disorders usually do **not** need admission; planning uses **community-based** interventions.');
 
   // ---------- suicide and self-injury ----------
@@ -467,65 +467,65 @@
     ['Inhaling natural gas', 'Listed in the lecture as a lower-lethality method.']], 0,
     'Gunshot, hanging and jumping are **high-lethality** methods.');
   q('sx-env', S, 'Which measures belong in suicide precautions on an inpatient unit? Select all that apply.', [
-    ['Use and count plastic utensils', 'Correct.'],
-    ['Search belongings with the patient present', 'Correct.'],
-    ['Keep the patient out of a private room, with the door open', 'Correct.'],
-    ['Search belongings while the patient is at group', 'Searches are done in the patient’s presence.'],
-    ['Allow gifts from visitors without checking them', 'Gifts must be checked for harmful items.']], [0, 1, 2],
+    ['Use and count plastic utensils', 'Correct. Plastic utensils, counted after meals, prevent cutting or hiding sharp items.'],
+    ['Search belongings with the patient present', 'Correct. Searching with the patient there is respectful and finds hazards.'],
+    ['Keep the patient out of a private room, with the door open', 'Correct. A shared room with an open door lets staff see the patient.'],
+    ['Search belongings while the patient is at group', 'Searches are done with the patient present, not behind their back.'],
+    ['Allow gifts from visitors without checking them', 'Gifts can hide pills, cords or sharps; they must be checked first.']], [0, 1, 2],
     'Unit safety: plastic utensils (counted), no private room and door open, jump- and hang-proof bathrooms, locked non-patient areas, gifts checked, **search with the patient present**.');
   q('sx-beck', S, 'According to Aaron Beck, what is the central emotional factor in suicide?', [
-    ['Hopelessness', 'Correct.'],
-    ['Aggression turned inward', 'That is Freud’s view.'],
-    ['The wish to be killed', 'One of Menninger’s three parts.'],
-    ['Low serotonin levels', 'A biological factor, not Beck’s cognitive factor.']], 0,
+    ['Hopelessness', 'Correct. Beck found hopelessness, a belief that nothing will get better, is the key factor.'],
+    ['Aggression turned inward', 'Aggression turned inward is Freud’s explanation, not Beck’s.'],
+    ['The wish to be killed', 'The wish to kill, to be killed and to die are Menninger’s three parts.'],
+    ['Low serotonin levels', 'Low serotonin is a biological factor; Beck’s theory is cognitive.']], 0,
     'Beck: **hopelessness**. Freud: aggression turned inward. Menninger: wish to kill, be killed, die.');
   q('sx-teen', S, 'Why are adolescents at especially high risk for suicide?', [
-    ['An immature prefrontal cortex limits impulse control', 'Correct.'],
-    ['They have higher rates of diagnosed depression than adults', 'Not the reason given in the lecture.'],
-    ['They rarely show warning signs before an attempt', 'Warning signs are often present.'],
-    ['Suicide clusters mainly affect older adults', 'Clusters (contagion) particularly affect teens.']], 0,
+    ['An immature prefrontal cortex limits impulse control', 'Correct. The prefrontal cortex, which controls impulses and judgment, isn’t fully developed until the mid-20s.'],
+    ['They have higher rates of diagnosed depression than adults', 'Diagnosed depression isn’t higher than in adults; impulsivity is the key teen factor.'],
+    ['They rarely show warning signs before an attempt', 'Teens often do show warning signs, such as talk of death, withdrawal or giving things away.'],
+    ['Suicide clusters mainly affect older adults', 'Suicide clusters (contagion after one suicide) mostly affect teens and young adults.']], 0,
     'Teens’ **immature prefrontal cortex** affects judgment, frustration tolerance and impulse control.');
   q('sx-nssi', S, 'Intentional damage to one’s own body tissue without suicidal intent is called:', [
-    ['Nonsuicidal self-injury', 'Correct.'],
-    ['A suicide attempt', 'An attempt involves intent to die.'],
-    ['Suicidal ideation', 'Ideation is thinking about killing oneself.'],
-    ['Passive death wish', 'A thought, not tissue damage.']], 0,
+    ['Nonsuicidal self-injury', 'Correct. Deliberately damaging body tissue without wanting to die is NSSI.'],
+    ['A suicide attempt', 'A suicide attempt involves intent to die; NSSI does not.'],
+    ['Suicidal ideation', 'Suicidal ideation is thinking about killing oneself, not damaging tissue.'],
+    ['Passive death wish', 'A passive death wish is a thought (“I wish I wouldn’t wake up”), not an act of self-injury.']], 0,
     '**NSSI**: intentional tissue damage, **without** suicidal intent, not socially or culturally sanctioned.');
   q('sx-react', S, 'A nurse feels angry at a patient after a suicide attempt. What is the best action?', [
-    ['Share the feeling with the team to avoid countertransference', 'Correct.'],
-    ['Avoid the patient until the feeling passes', 'Avoidance harms care.'],
-    ['Tell the patient the attempt was selfish', 'This is judgmental and harmful.'],
-    ['Ask to be moved to a different unit for the rest of the shift', 'Not the first step; talk with the team.']], 0,
+    ['Share the feeling with the team to avoid countertransference', 'Correct. Anger after an attempt is common; naming it with the team keeps it out of patient care.'],
+    ['Avoid the patient until the feeling passes', 'Avoiding the patient withdraws care when they are at high risk.'],
+    ['Tell the patient the attempt was selfish', 'Calling the attempt selfish is judgmental, increases shame and can raise risk.'],
+    ['Ask to be moved to a different unit for the rest of the shift', 'Leaving doesn’t deal with the feeling; talking it through with the team comes first.']], 0,
     'Fear, grief, anger, puzzlement and condemnation are expected. **Acknowledge them to the team**.');
   q('sx-sixstep', S, 'In the six-step approach to nonsuicidal self-injury, which step comes first?', [
-    ['Limit setting for safety', 'Correct.'],
-    ['Developing self-esteem', 'Step 2.'],
-    ['Discovering the motive', 'Step 3.'],
-    ['Replacing with coping skills', 'Step 5.']], 0,
+    ['Limit setting for safety', 'Correct. Safety comes first: limits that keep the patient from serious harm come before deeper work.'],
+    ['Developing self-esteem', 'Building self-esteem is step 2, after safety limits are in place.'],
+    ['Discovering the motive', 'Finding out what the self-injury does for the person is step 3.'],
+    ['Replacing with coping skills', 'Learning new coping skills is step 5, once motives are understood and self-control is growing.']], 0,
     'Six steps: **limit setting for safety**, self-esteem, motive, self-control, coping skills, maintenance.');
   q('sx-postv', S, 'What does “postvention” refer to?', [
-    ['Support for survivors after a suicide', 'Correct.'],
-    ['Safety planning before discharge', 'That is part of prevention.'],
-    ['Removing hazards from the unit', 'That is environmental safety.'],
-    ['Screening tools used in the emergency department', 'That is risk assessment.']], 0,
+    ['Support for survivors after a suicide', 'Correct. Postvention is care for family, friends and staff left behind after a suicide.'],
+    ['Safety planning before discharge', 'Safety planning is prevention, before any attempt happens.'],
+    ['Removing hazards from the unit', 'Removing hazards is environmental safety, a prevention measure.'],
+    ['Screening tools used in the emergency department', 'Screening is risk assessment, which happens before a suicide.']], 0,
     '**Postvention** supports the people left behind after a suicide.');
   q('sx-age', S, 'Suicide is the second leading cause of death for which age group?', [
-    ['10 to 34 years', 'Correct.'],
-    ['35 to 54 years', 'It is the 4th leading cause in this group.'],
-    ['55 to 64 years', 'Not the lecture figure.'],
-    ['65 years and older', 'Not the lecture figure.']], 0,
+    ['10 to 34 years', 'Correct. Suicide is the 2nd leading cause of death for ages 10–34.'],
+    ['35 to 54 years', 'For ages 35–54, suicide ranks 4th among causes of death, not 2nd.'],
+    ['55 to 64 years', 'For ages 55–64, suicide ranks lower; heart disease and cancer lead.'],
+    ['65 years and older', 'Older adults have high suicide rates, but other diseases cause more deaths, so it ranks lower.']], 0,
     'Suicide: 10th leading cause overall; **2nd for ages 10–34**; 4th for 35–54.');
   q('sx-social', S, 'Which social factor is listed first (most common) among suicide risk factors?', [
-    ['Relationship problems', 'Correct.'],
-    ['Financial problems', 'Listed later.'],
-    ['Legal problems', 'Listed later.'],
-    ['Loss of housing', 'Listed last.']], 0,
+    ['Relationship problems', 'Correct. Relationship problems, such as a breakup or conflict, are the most common social factor.'],
+    ['Financial problems', 'Money problems are a risk factor, but less common than relationship problems.'],
+    ['Legal problems', 'Legal problems are a risk factor, but less common than relationship problems.'],
+    ['Loss of housing', 'Housing loss is a real risk factor, but it is listed last among the social factors.']], 0,
     'Social factors in descending order: **relationship problems**, recent crises, substance use, health, financial, legal, housing.');
   q('sx-dbt', S, 'Which therapy is specifically used to help people who self-injure manage emotions and distress?', [
-    ['Dialectical behavior therapy', 'Correct.'],
-    ['Electroconvulsive therapy', 'A brain stimulation treatment for depression.'],
-    ['Flooding', 'An exposure therapy for anxiety.'],
-    ['Light therapy', 'A treatment for seasonal depression.']], 0,
+    ['Dialectical behavior therapy', 'Correct. DBT teaches distress tolerance and emotion regulation, the skills that replace self-injury.'],
+    ['Electroconvulsive therapy', 'ECT treats severe depression; it doesn’t teach skills for managing emotions.'],
+    ['Flooding', 'Flooding is an exposure therapy for phobias and anxiety, not self-injury.'],
+    ['Light therapy', 'Light therapy treats seasonal depression.']], 0,
     'Therapies for NSSI: **CBT, DBT** and group therapy.');
 
   return { topics: topics, qs: qs };

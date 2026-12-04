@@ -278,7 +278,7 @@
     var answers = multi(q) ? q.a : [q.a];
     return '<details class="mh-option-analysis" open><summary>Each option</summary>' + q.opts.map(function (opt, k) {
       var correct = answers.indexOf(k) >= 0, chose = selected.indexOf(k) >= 0;
-      var note = q.optionWhy && q.optionWhy[k] || (correct ? q.why : '');
+      var ow = (window.OPTION_WHY || {})[q.id], note = (ow && ow[k]) || q.optionWhy && q.optionWhy[k] || (correct ? q.why : '');
       return '<div class="mh-option-analysis-row"><b>' + (correct ? 'Correct answer' : 'Not correct for this item') + (chose ? ' · your choice' : '') + ': ' + md(opt) + '</b>' +
         (note ? '<p>' + md(note) + '</p>' : '<p>A separate explanation for this distractor is not in the authored question source yet.</p>') + '</div>';
     }).join('') + '</details>';

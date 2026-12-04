@@ -130,3 +130,80 @@
 .lp-thumb { float: left; width: 56px; height: 56px; border-radius: 8px; margin: 0 10px 4px 0; object-fit: cover; }
 .lp-placed::after { content: ''; display: block; clear: both; }
 @media (min-width: 700px) { .lp-pics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ld-basic { background: rgba(120,170,255,.18); }
+/* Concrete next-step questions: sheet wording, must-do labels, every option explained */
+.lp-choice b { display: block; }
+.lp-choice-detail { display: block; font-size: 13px; opacity: .78; margin-top: 3px; }
+.lp-done { border-left: 3px solid var(--sp-line); padding: 2px 0 2px 10px; margin: 8px 0; }
+.lp-done p { margin: 4px 0; }
+.lp-sheet { font-size: 14px; border-radius: 8px; padding: 6px 9px; background: rgba(47,191,106,.10); }
+.lp-mustdo { background: rgba(240,180,60,.14); }
+.lp-pill-must { color: #f0b43c; border-color: rgba(240,180,60,.5); }
+.lp-where { font-size: 13px; font-weight: 600; opacity: .85; margin: 4px 0; }
+.lp-why-not { margin-top: 16px; }
+.lp-opt { border: 1px solid var(--sp-line); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+.lp-opt p { margin: 5px 0; }
+.lp-opt-picked { border-color: #e2685b; }
+.lp-pill-you { color: #e2685b; border-color: rgba(226,104,91,.5); }
+/* Demonstration videos and equipment parts guide (data/checkoff-equipment.js) */
+.eq-videos { display: grid; gap: 14px; }
+@media (min-width: 640px) { .eq-videos { grid-template-columns: 1fr 1fr; } }
+.eq-video p { margin: 6px 0 0; font-size: 14px; }
+.eq-play { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--sp-line); border-radius: 12px; overflow: hidden; background: #000; cursor: pointer; aspect-ratio: 16 / 9; }
+.eq-play img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .85; }
+.eq-play-icon { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font-size: 24px; line-height: 58px; text-align: center; }
+.eq-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+.eq-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.eq-fig { margin: 12px 0 18px; }
+.eq-fig figcaption { margin-bottom: 6px; }
+.eq-svg { --eq-ink: #cfe3d6; --eq-soft: rgba(207,227,214,.10); width: 100%; max-width: 460px; height: auto; display: block; margin: 0 auto; border-radius: 12px; background: rgba(0,0,0,.22); }
+.eq-svg * { stroke-linecap: round; stroke-linejoin: round; }
+.eq-svg text { fill: var(--eq-ink); font: 600 11px system-ui, sans-serif; }
+.eq-svg .eq-dark { fill: #1a1a1a; } .eq-svg .eq-light { fill: #fff; }
+.eq-num circle { fill: #f0b43c; stroke: #3a2a00; stroke-width: 1; }
+.eq-svg .eq-num text { fill: #1a1300; font: 700 12px system-ui, sans-serif; text-anchor: middle; }
+.eq-skin { fill: rgba(222,170,140,.45); stroke: rgba(222,170,140,.8); stroke-width: 1.5; }
+.eq-dressing { fill: rgba(200,230,255,.18); stroke: rgba(200,230,255,.7); stroke-dasharray: 4 3; }
+.eq-tube { fill: none; stroke: var(--eq-ink); stroke-width: 3; opacity: .85; }
+.eq-tube-thick { fill: none; stroke: var(--eq-ink); stroke-width: 5; opacity: .85; }
+.eq-tube-blood { stroke: #c0392b; opacity: 1; }
+.eq-gt { stroke: #e8d9a8; }
+.eq-part, .eq-cap { fill: var(--eq-soft); stroke: var(--eq-ink); stroke-width: 1.5; }
+.eq-cap { fill: #4aa3df; }
+.eq-clamp { fill: #3b82c4; stroke: var(--eq-ink); stroke-width: 1.2; }
+.eq-barrel { fill: rgba(255,255,255,.12); stroke: var(--eq-ink); stroke-width: 1.5; }
+.eq-label { fill: #fff6c8; stroke: #a08a2a; }
+.eq-pad { fill: #e6e6e6; stroke: #888; } .eq-svg .eq-pad + text { fill: #333; }
+.eq-pole, .eq-hook { stroke: #9aa5ad; stroke-width: 4; fill: none; }
+.eq-hook { stroke-width: 2.5; stroke-dasharray: 3 3; }
+.eq-bag { fill: rgba(255,255,255,.10); stroke: var(--eq-ink); stroke-width: 1.8; }
+.eq-fluid { fill: rgba(120,180,255,.22); }
+.eq-blood { fill: #8e1b1b; stroke: #c0392b; }
+.eq-chamber { fill: rgba(255,255,255,.12); stroke: var(--eq-ink); stroke-width: 1.5; }
+.eq-fill-blood { fill: rgba(192,57,43,.55); stroke: none; }
+.eq-fill-sec { fill: rgba(230,220,160,.5); stroke: none; }
+.eq-mesh { stroke: var(--eq-ink); stroke-width: 1; opacity: .6; fill: none; }
+.eq-valve { fill: #f0b43c; stroke: var(--eq-ink); }
+.eq-port { fill: #4aa3df; stroke: var(--eq-ink); stroke-width: 1.5; }
+.eq-pump, .eq-box { fill: rgba(255,255,255,.08); stroke: var(--eq-ink); stroke-width: 2; }
+.eq-gauge { fill: rgba(255,255,255,.14); stroke: var(--eq-ink); stroke-width: 2; }
+.eq-needle { stroke: #e2685b; stroke-width: 3; }
+.eq-canister, .eq-cup { fill: rgba(255,255,255,.10); stroke: var(--eq-ink); stroke-width: 1.8; }
+.eq-catheter { stroke: #f2c94c; stroke-width: 3; fill: none; }
+.eq-bagvalve { fill: rgba(120,180,255,.20); stroke: var(--eq-ink); stroke-width: 1.8; }
+.eq-cannula { fill: none; stroke: rgba(220,235,255,.85); stroke-width: 16; }
+.eq-inner { fill: none; stroke: #7fc8a9; stroke-width: 9; }
+.eq-obturator { fill: none; stroke: #c9a0dc; stroke-width: 9; }
+.eq-cuff { fill: rgba(120,180,255,.30); stroke: var(--eq-ink); stroke-width: 1.5; }
+.eq-flange { fill: rgba(220,235,255,.6); stroke: var(--eq-ink); stroke-width: 1.5; }
+.eq-hole { fill: #0b1a12; stroke: var(--eq-ink); }
+.eq-tie { stroke: #e8e2d0; stroke-width: 4; fill: none; }
+.eq-stomach { fill: rgba(230,150,150,.18); stroke: rgba(230,150,150,.7); stroke-width: 2; }
+.eq-bolster { fill: #e8d9a8; stroke: var(--eq-ink); }
+.eq-enfit { fill: #8e5bd1; stroke: var(--eq-ink); }
+.eq-biohazard { fill: rgba(240,140,40,.14); stroke: #f08c28; stroke-width: 2; stroke-dasharray: 6 3; }
+.eq-tube-tube { fill: rgba(255,255,255,.15); stroke: var(--eq-ink); } .eq-tube-pink { fill: rgba(240,140,190,.55); }
+.eq-parts { margin: 10px 0 0; padding-left: 26px; }
+.eq-parts li { margin: 8px 0; }
+.eq-parts li b, .eq-parts li span { display: block; }
+.eq-looks { font-size: 13px; opacity: .78; }

@@ -15,10 +15,20 @@ B.forEach((sk, i) => {
   sk.chunks.forEach(c => assert(c.steps.length >= 1 && c.steps.length <= C.CHUNK, sk.id + ' chunk size'));
 });
 const S = C.fresh(B);
+// Default: only the check-off skills and their must-do basics, basics first; the rest stay available but unticked.
+const want = C.BASICS.concat(C.CHECKOFFS);
+assert.deepEqual(C.active(S).slice().sort(), want.slice().sort(), 'daily run defaults to check-offs + basics');
+assert(C.BASICS.every(id => S.order.indexOf(id) < S.order.indexOf('ivpush')), 'basics come first');
+assert(B.filter(x => !want.includes(x.id)).every(x => S.skip[x.id]), 'other lab skills start unticked');
+assert.equal(S.target, 30);
+// An older save (all 28 skills, version 1) moves to the check-off default once, keeping its history and misses.
+const old = C.restore({ version: 1, target: 90, order: B.map(x => x.id), skip: {}, history: [{ date: '2026-11-20', ms: 1000, target: 90, skills: 28, planned: 28, errors: 0 }], stepMiss: { 'trach/0/0': 2 }, skillStats: {} }, B);
+assert.deepEqual(C.active(old).slice().sort(), want.slice().sort()); assert.equal(old.history.length, 1); assert.equal(old.stepMiss['trach/0/0'], 2); assert.equal(old.target, 30);
+S.skip = {}; // the rest of this check runs every skill
 for (const t of C.TARGETS) { S.target = t; const b = C.budgets(S, B); assert(Math.abs(Object.values(b).reduce((a, x) => a + x, 0) - t * 60000) < 1, 'budgets add up to ' + t + ' min'); }
 S.target = 60;
 // order and skipping
-assert(C.move(S, B[1].id, -1)); assert.equal(S.order[0], B[1].id); assert(!C.move(S, S.order[0], -1));
+const second = S.order[1]; assert(C.move(S, second, -1)); assert.equal(S.order[0], second); assert(!C.move(S, S.order[0], -1));
 S.skip[B[2].id] = true; assert.equal(C.active(S).length, B.length - 1);
 // a run: one wrong tap, a second gives a hint; idle gaps are capped
 let now = Date.parse('2026-11-25T10:00:00');

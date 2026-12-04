@@ -24,15 +24,15 @@
     else if (todayRun) status = '<p><b>In progress:</b> skill ' + (r.si + 1) + ' of ' + r.list.length + ' (' + esc(M[r.list[r.si]].title) + ') · ' + clock(r.ms) + ' so far.</p>' + btn('Continue', 'continue', '', 'sp-primary') + ' ' + btn('Start over', 'start', '', '');
     else status = (r && !r.finished ? '<p class="sp-dim">An earlier run was left unfinished; it is kept in your history when you start today’s.</p>' : '') + btn('Start today’s run', 'start', '', 'sp-primary');
     var hist = S.history.slice(-7).reverse(), streak = C.streak(S), tough = C.toughSteps(S, B, 8);
-    el.innerHTML = head('Daily skills run', 'Put every skill’s steps in order, in <b>your</b> order, once a day. Pick a 60, 75 or 90 minute target and each skill gets its share of the time by how many steps it has. Wrong taps are counted, and the steps you mix up come back to the top of your list.') +
+    el.innerHTML = head('Daily skills run', 'Put the steps of your <b>check-off skills</b> in order once a day, plus the must-do basics they depend on (hand hygiene, sterile gloves, priming and IV rate). Other lab-manual skills are left out unless you add them. Pick a time target; each skill gets its share by how many steps it has. Wrong taps are counted, and the steps you mix up come back to the top of your list.') +
       '<section class="sp-panel ld-today"><h2>Today</h2>' + status + '</section>' +
       '<section class="sp-panel"><h2>Time target</h2><div class="sp-row" role="group" aria-label="Daily target">' + C.TARGETS.map(function (t) { return '<button type="button" class="sp-button' + (S.target === t ? ' sp-primary' : '') + '" data-daily="target" data-t="' + t + '" aria-pressed="' + (S.target === t) + '">' + t + ' min</button>'; }).join('') + '</div>' +
         '<p class="sp-dim">' + list.length + ' skills · ' + steps + ' steps · about ' + Math.round(per) + ' seconds per step.' + (per < 6 ? ' That is quick: a longer target or skipping a few skills on busy days keeps it realistic.' : '') + '</p></section>' +
       '<section class="sp-panel"><h2>Your order</h2><p class="sp-dim">Move skills up or down to set the order you practice them. Untick a skill to leave it out of the daily run.</p>' +
-        '<div class="sp-row">' + btn('Weakest first', 'weakest') + btn('Manual order', 'reset') + btn('Include all', 'all') + '</div>' +
+        '<div class="sp-row">' + btn('Weakest first', 'weakest') + btn('Check-off order', 'reset') + btn('Check-offs only', 'checkoffs') + btn('Add all lab skills', 'all') + '</div>' +
         '<ol class="ld-order">' + S.order.map(function (id, i) {
           var sk = M[id], st = S.skillStats[id], on = !S.skip[id];
-          return '<li class="' + (on ? '' : 'ld-off') + '"><label><input type="checkbox" data-daily="toggle" data-id="' + id + '"' + (on ? ' checked' : '') + '><span><b>' + esc(sk.title) + '</b><small>' + esc(groups[sk.group] || '') + ' · ' + sk.steps + ' steps' + (on ? ' · ~' + mins(b[id]) : '') +
+          return '<li class="' + (on ? '' : 'ld-off') + '"><label><input type="checkbox" data-daily="toggle" data-id="' + id + '"' + (on ? ' checked' : '') + '><span><b>' + esc(sk.title) + '</b> ' + ({ checkoff: '<span class="sp-pill">Check-off</span>', basic: '<span class="sp-pill ld-basic">Must-do basic</span>', other: '' })[C.kind(id)] + '<small>' + (C.kind(id) === 'other' ? 'Not on your check-offs · ' : '') + esc(groups[sk.group] || '') + ' · ' + sk.steps + ' steps' + (on ? ' · ~' + mins(b[id]) : '') +
             (st ? ' · last: ' + st.errors + ' mistake' + (st.errors === 1 ? '' : 's') + ' in ' + clock(st.ms) : '') + '</small></span></label>' +
             '<span class="ld-move"><button type="button" data-daily="top" data-id="' + id + '" aria-label="Move ' + esc(sk.title) + ' to the top"' + (i ? '' : ' disabled') + '>⤒</button><button type="button" data-daily="up" data-id="' + id + '" aria-label="Move ' + esc(sk.title) + ' up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" data-daily="down" data-id="' + id + '" aria-label="Move ' + esc(sk.title) + ' down"' + (i < S.order.length - 1 ? '' : ' disabled') + '>↓</button></span></li>';
         }).join('') + '</ol></section>' +
@@ -98,7 +98,8 @@
     else if (a === 'up' || a === 'down') { C.move(S, id, a === 'up' ? -1 : 1); save(); home(); var f = el.querySelector('[data-daily="' + a + '"][data-id="' + id + '"]'); if (f && !f.disabled) f.focus(); }
     else if (a === 'top') { S.order.splice(S.order.indexOf(id), 1); S.order.unshift(id); save(); home(); }
     else if (a === 'weakest') { C.weakestFirst(S); save(); home(); }
-    else if (a === 'reset') { S.order = B.map(function (x) { return x.id; }); save(); home(); }
+    else if (a === 'reset') { S.order = C.defaultOrder(B); save(); home(); }
+    else if (a === 'checkoffs') { C.checkoffsOnly(S); save(); home(); }
     else if (a === 'all') { S.skip = {}; save(); home(); }
     else if (a === 'start') { if (C.start(S, B)) { save(); location.hash = '#daily-run'; } }
     else if (a === 'continue') { C.resume(S); save(); location.hash = '#daily-run'; }

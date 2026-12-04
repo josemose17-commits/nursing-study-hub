@@ -5,7 +5,16 @@
   if (typeof module === 'object' && module.exports) module.exports = api; else root.LabDailyCore = api;
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
-  var CHUNK = 6, TARGETS = [60, 75, 90], IDLE_CAP = 120000; // a gap longer than 2 minutes counts as a break, not practice
+  var CHUNK = 6, TARGETS = [20, 30, 45, 60, 75, 90], IDLE_CAP = 120000;
+  // The NRS 114 test-offs (manual skill ids), and the must-do basics they depend on. Other manual skills stay
+  // available but are left out of the daily run unless the student adds them.
+  var CHECKOFFS = ['ivpush', 'blood', 'reaction', 'trach', 'gtube'], BASICS = ['hand', 'sglove', 'ivprime', 'ivrate'];
+  function kind(id) { return CHECKOFFS.indexOf(id) >= 0 ? 'checkoff' : BASICS.indexOf(id) >= 0 ? 'basic' : 'other'; }
+  function defaultOrder(skills) {
+    var ids = skills.map(function (s) { return s.id; }), rank = function (id) { return kind(id) === 'basic' ? 0 : kind(id) === 'checkoff' ? 1 : 2; };
+    return ids.slice().sort(function (a, b) { return rank(a) - rank(b) || ids.indexOf(a) - ids.indexOf(b); });
+  }
+  function checkoffsOnly(s) { s.skip = {}; s.order.forEach(function (id) { if (kind(id) === 'other') s.skip[id] = true; }); return true; } // a gap longer than 2 minutes counts as a break, not practice
 
   // Skills → ordering chunks of up to CHUNK consecutive steps (long parts are split evenly).
   function build(skills) {
@@ -29,13 +38,15 @@
     return a;
   }
 
-  function fresh(skills) { return { version: 1, target: 60, order: skills.map(function (s) { return s.id; }), skip: {}, run: null, history: [], stepMiss: {}, skillStats: {} }; }
+  function fresh(skills) { var s = { version: 2, target: 30, order: defaultOrder(skills), skip: {}, run: null, history: [], stepMiss: {}, skillStats: {} }; checkoffsOnly(s); return s; }
   function restore(raw, skills) {
     var s = fresh(skills), ids = skills.map(function (x) { return x.id; });
     if (!raw || typeof raw !== 'object') return s;
     if (TARGETS.indexOf(raw.target) >= 0) s.target = raw.target;
-    if (Array.isArray(raw.order)) { var o = raw.order.filter(function (id, i, a) { return ids.indexOf(id) >= 0 && a.indexOf(id) === i; }); s.order = o.concat(ids.filter(function (id) { return o.indexOf(id) < 0; })); }
-    if (raw.skip && typeof raw.skip === 'object') ids.forEach(function (id) { if (raw.skip[id]) s.skip[id] = true; });
+    var upgraded = raw.version === 2;
+    if (!upgraded) s.target = 30; // fewer skills now: a shorter default target
+    if (upgraded && Array.isArray(raw.order)) { var o = raw.order.filter(function (id, i, a) { return ids.indexOf(id) >= 0 && a.indexOf(id) === i; }); s.order = o.concat(ids.filter(function (id) { return o.indexOf(id) < 0; })); }
+    if (upgraded && raw.skip && typeof raw.skip === 'object') { s.skip = {}; ids.forEach(function (id) { if (raw.skip[id]) s.skip[id] = true; }); }
     if (Array.isArray(raw.history)) s.history = raw.history.filter(function (h) { return h && typeof h.date === 'string' && h.ms >= 0; }).slice(-60);
     if (raw.stepMiss && typeof raw.stepMiss === 'object') s.stepMiss = raw.stepMiss;
     if (raw.skillStats && typeof raw.skillStats === 'object') s.skillStats = raw.skillStats;
@@ -142,5 +153,5 @@
       .map(function (k) { return Object.assign({ misses: s.stepMiss[k] }, lookup[k]); });
   }
   return { CHUNK: CHUNK, TARGETS: TARGETS, build: build, today: today, fresh: fresh, restore: restore, active: active, budgets: budgets, move: move,
-    weakestFirst: weakestFirst, start: start, tick: tick, resume: resume, current: current, pick: pick, advance: advance, skip: skip, pace: pace, streak: streak, toughSteps: toughSteps };
+    weakestFirst: weakestFirst, kind: kind, checkoffsOnly: checkoffsOnly, defaultOrder: defaultOrder, CHECKOFFS: CHECKOFFS, BASICS: BASICS, start: start, tick: tick, resume: resume, current: current, pick: pick, advance: advance, skip: skip, pace: pace, streak: streak, toughSteps: toughSteps };
 });

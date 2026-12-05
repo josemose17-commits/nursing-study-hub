@@ -19,18 +19,25 @@
     app.innerHTML = (back ? '<div class="sp-row sp-no-print">' + link('← Practice home', '#practice') + '</div>' : '') + '<header><div class="kicker">NRS 114 · skills lab</div><h1 tabindex="-1">' + esc(title) + '</h1></header>' + content;
   }
   const performance = window.LabPerformance.create({ data: D, core, state, save, esc, wrap, link, app, render });
+  // One card and one page per check-off on the syllabus. IV push + piggyback and trach suctioning + care are
+  // each one check-off with two parts; every part keeps its own steps in its own printed order.
+  const groupOf = id => D.groups.find(g => g.stations.includes(id));
+  const partsOf = g => g.stations.map(id => core.stations[id]);
+  let scrollPart = '';
   function home() {
     const open = core.bank(state, selected(), false).length, all = core.bank(state, selected(), true).length;
     const active = state.session && !state.session.complete;
-    wrap('Practice your check-offs', '<p class="lead">Learn every required checklist item, then practise by tapping: pick the next step, or put the whole procedure in order. Five named test-off groups are organized into seven practice stations, including the clearly marked IV supplement.</p>' +
+    wrap('Practice your check-offs', '<p class="lead">Learn every required checklist item, then practise by tapping: pick the next step, or put the whole procedure in order. Five check-offs, one card each. IV push + piggyback and trach suctioning + care are each one check-off with two parts; each part keeps its own steps, exactly as your sheet prints them.</p>' +
       '<p class="sp-note">Practice scores and self-ratings are separate from your instructor’s test-off record. Safety checkpoints are study priorities; faculty determines the grading rubric.</p>' +
       (active ? '<section class="sp-panel"><h2>Continue your round</h2><p>' + core.score(state).checked + ' of ' + core.score(state).total + ' questions checked. Your answers and position are saved.</p>' + link('Resume round', '#practice-test') + '</section>' : '') +
-      '<section class="sp-panel"><h2>Choose your stations</h2><p class="sp-dim">Select skills for a mixed round or for reviewing misses. You can study or rehearse any station.</p><div class="sp-row">' + button('Select all', 'select-all') + button('Clear selection', 'select-none') + '</div><div class="sp-grid" style="margin-top:12px">' + D.stations.map(st => {
-        const n = core.bank(state, [st.id], false).length;
-        const weakSteps = core.stepBank(state, [st.id], false).length;
-        const rated = st.steps.filter(step => state.rehearsal[step.id] && state.rehearsal[step.id].rating).length;
-        return '<article class="sp-card"><label><input type="checkbox" data-station="' + st.id + '"' + (selected().includes(st.id) ? ' checked' : '') + '><span>' + esc(st.title) + '</span></label><p class="sp-dim">Week ' + st.week + ' · ' + st.steps.length + ' checkpoints · ' + st.questions.length + ' questions</p><p class="sp-dim">' + weakSteps + ' weak procedure steps · ' + n + ' decision-question misses</p><p class="sp-dim">' + rated + '/' + st.steps.length + ' checkpoints self-reviewed</p><div class="sp-row">' + link('Study guide', '#practice-' + st.id) + link('Next step', '#practice-rehearse-' + st.id) + link('Whole procedure', '#practice-full-' + st.id) + '</div></article>';
-      }).join('') + '</div></section>' +
+      '<section class="sp-panel"><h2>Choose your check-offs</h2><p class="sp-dim">Select check-offs for a mixed round or for reviewing misses. You can study or rehearse any of them.</p><div class="sp-row">' + button('Select all', 'select-all') + button('Clear selection', 'select-none') + '</div><div class="sp-grid" style="margin-top:12px">' + D.groups.map(g => {
+        const parts = partsOf(g), ids = g.stations, sum = f => parts.reduce((t, st) => t + f(st), 0);
+        const total = sum(st => st.steps.length), n = core.bank(state, ids, false).length, weakSteps = core.stepBank(state, ids, false).length;
+        const rated = sum(st => st.steps.filter(step => state.rehearsal[step.id] && state.rehearsal[step.id].rating).length);
+        const practise = st => link('Next step', '#practice-rehearse-' + st.id) + link('Whole procedure', '#practice-full-' + st.id);
+        return '<article class="sp-card"><label><input type="checkbox" data-group="' + g.id + '"' + (ids.every(id => selected().includes(id)) ? ' checked' : '') + '><span>' + esc(parts.length > 1 ? g.title : parts[0].title) + '</span></label><p class="sp-dim">Week ' + g.week + ' · ' + (parts.length > 1 ? parts.length + ' parts · ' : '') + total + ' checkpoints · ' + sum(st => st.questions.length) + ' questions</p><p class="sp-dim">' + weakSteps + ' weak procedure steps · ' + n + ' decision-question misses</p><p class="sp-dim">' + rated + '/' + total + ' checkpoints self-reviewed</p><div class="sp-row">' + link('Study guide', '#practice-' + g.id) + (parts.length > 1 ? '' : practise(parts[0])) + '</div>' +
+          (parts.length > 1 ? parts.map((st, i) => '<p class="sp-part-label">Part ' + (i + 1) + ' · ' + esc(st.title) + '</p><div class="sp-row sp-part-row">' + practise(st) + '</div>').join('') : '') + '</article>';
+}).join('') + '</div></section>' +
       performance.homeHTML() + '<section class="sp-panel" id="practice-round"><h2>Decision questions</h2><p>New rounds mix decisions, safety problems, select-all questions, and sequencing. Short rounds include every selected station.</p><div class="sp-row">' + button(active ? 'Start new short round' : 'Start short round', 'start-short', '', !selected().length) + button(active ? 'Start new full round' : 'Test all selected questions', 'start-all', '', !selected().length) + '</div><p class="sp-dim">Short: up to 14 questions. Full: 6 per selected station. Select-all and sequence questions require the complete correct response for this practice score.</p><h3>Redo misses from every attempt</h3><p>' + open + ' open misses · ' + (all - open) + ' previously corrected, in selected stations.</p><label class="sp-row"><input type="checkbox" id="sp-include-resolved"' + (includeResolved ? ' checked' : '') + '> Include previously corrected misses</label><p>' + button('Redo selected misses', 'start-misses', '', !(includeResolved ? all : open)) + '</p><p class="sp-dim">A correct retry marks a miss corrected and keeps it available. A future wrong answer reopens it.</p></section>' +
       '<section class="sp-panel"><h2>Rehearse for the practical</h2><ol><li>Read the guide and resolve the equipment/rubric questions below.</li><li>Use <b>Next step</b> to recall each action before its title or answer appears; use a hint only when needed.</li><li>Try <b>Whole procedure</b> without a step list, then compare every action and mark what you remembered, needed a prompt for, missed, or did at an unsafe point.</li><li>Repeat weak procedure steps, rehearse the whole skill again, and use the decision questions to check your reasoning.</li></ol><p class="sp-note">Knowing an answer does not demonstrate sterile technique, a secure airway, or correct pump use. Use the school’s supervised lab and faculty validation.</p></section>' +
       historyHTML() + sourceHTML());
@@ -47,22 +54,32 @@
   }
   // Demonstration videos and the equipment parts guide (data/checkoff-equipment.js).
   const EQ = window.CHECKOFF_EQUIPMENT || { diagrams: {}, stations: {} };
-  function videosHTML(st) {
-    const v = (EQ.stations[st.id] || {}).videos || []; if (!v.length) return '';
+  const eqList = (parts, key) => parts.flatMap(st => (EQ.stations[st.id] || {})[key] || []).filter((x, i, a) => a.findIndex(y => (y.id || y) === (x.id || x)) === i);
+  function videosHTML(parts) {
+    const v = eqList(parts, 'videos'); if (!v.length) return '';
     return '<section class="sp-panel"><h2>Watch it done</h2><p class="sp-dim">Tap a video to play it here. Your printed check-off sheet wins wherever a video does something differently.</p><div class="eq-videos">' +
       v.map(x => '<div class="eq-video" data-vid="' + esc(x.id) + '"><button type="button" class="eq-play" data-action="play-video" data-vid="' + esc(x.id) + '" aria-label="Play ' + esc(x.title) + '"><img src="https://i.ytimg.com/vi/' + esc(x.id) + '/mqdefault.jpg" alt="" loading="lazy" width="320" height="180"><span class="eq-play-icon" aria-hidden="true">▶</span></button>' +
         '<p><b>' + esc(x.title) + '</b><br><span class="sp-dim">' + esc(x.channel) + ' · ' + esc(x.length) + ' · </span><a href="https://www.youtube.com/watch?v=' + esc(x.id) + '" target="_blank" rel="noopener">Open in YouTube</a></p></div>').join('') + '</div></section>';
   }
-  function equipmentHTML(st) {
-    const keys = (EQ.stations[st.id] || {}).diagrams || []; if (!keys.length) return '';
+  function equipmentHTML(parts) {
+    const keys = eqList(parts, 'diagrams'); if (!keys.length) return '';
     return '<section class="sp-panel"><h2>Know your equipment</h2><p class="sp-dim">Every part you will touch, what it looks like and what it is for. Drawings are simplified, not to scale; numbers match the list.</p>' +
       keys.map(k => { const d = EQ.diagrams[k]; return '<figure class="eq-fig"><figcaption><b>' + esc(d.title) + '</b></figcaption>' + d.svg + '<ol class="eq-parts">' +
         d.parts.map(p => '<li><b>' + esc(p[0]) + '</b><span class="eq-looks">Looks like: ' + esc(p[1]) + '</span><span>' + esc(p[2]) + '</span></li>').join('') + '</ol></figure>'; }).join('') + '</section>';
   }
-  function guide(st) {
-    wrap(st.title, '<section class="sp-panel"><p class="sp-pill">Week ' + st.week + ' · Manual PDF pp. ' + esc(st.pages) + '</p><p>' + esc(st.goal) + '</p><p class="sp-note">' + esc(st.status) + '</p>' + (st.steps.every(x => x.added) ? '<p class="lp-sheet lp-mustdo"><b>Not printed on your check-off sheet.</b> The syllabus names this skill, so every step here is a must-do from the course sources.</p>' : '') + '<div class="sp-row sp-no-print">' + link('Practice the next step', '#practice-rehearse-' + st.id) + link('Whole procedure without hints', '#practice-full-' + st.id) + button('Quiz this station', 'quiz-station', 'data-id="' + st.id + '"') + link('Practice dates / original record', '#' + st.manualId) + '</div><h3>Gather your supplies</h3>' + list(st.supplies) + '<h3>Stop and assess / get help for</h3>' + list(st.stops) + '</section>' + videosHTML(st) + equipmentHTML(st) +
-      (performance.pictureGuide ? performance.pictureGuide(st) : '') + '<section class="sp-panel"><h2>Complete procedure and reasoning</h2>' + performance.guideSteps(st) + '</section>' + performance.coverageHTML(st) +
-      '<section class="sp-panel"><h2>Document and explain</h2><p>' + esc(st.chart) + '</p><h3>Terms used in this skill</h3><dl>' + st.terms.map(t => '<dt><b>' + esc(t[0]) + '</b></dt><dd>' + esc(t[1]) + '</dd>').join('') + '</dl><details><summary>References and checklist location</summary><p>Syllabus PDF p. ' + st.syllabusPage + '; manual PDF pp. ' + esc(st.pages) + '.</p>' + sources(st.refs) + '</details></section>', true);
+  function partHTML(st, label, shared) {
+    return (label ? '<div class="sp-part-head" id="sp-part-' + st.id + '"><span class="sp-pill">' + esc(label) + '</span><h2>' + esc(st.title) + '</h2></div>' : '') +
+      '<section class="sp-panel"><p class="sp-pill">Week ' + st.week + ' · Manual PDF pp. ' + esc(st.pages) + '</p><p>' + esc(st.goal) + '</p><p class="sp-note">' + esc(st.status) + '</p>' + (st.steps.every(x => x.added) ? '<p class="lp-sheet lp-mustdo"><b>Not printed on your check-off sheet.</b> The syllabus names this skill, so every step here is a must-do from the course sources.</p>' : '') + '<div class="sp-row sp-no-print">' + link('Practice the next step', '#practice-rehearse-' + st.id) + link('Whole procedure without hints', '#practice-full-' + st.id) + button(label ? 'Quiz this part' : 'Quiz this station', 'quiz-station', 'data-id="' + st.id + '"') + link('Practice dates / original record', '#' + st.manualId) + '</div><h3>Gather your supplies</h3>' + list(st.supplies) + '<h3>Stop and assess / get help for</h3>' + list(st.stops) + '</section>' + (shared ? '' : videosHTML([st]) + equipmentHTML([st])) +
+      (performance.pictureGuide ? performance.pictureGuide(st) : '') + '<section class="sp-panel"><h2>' + (label ? esc(label) + ': complete procedure and reasoning' : 'Complete procedure and reasoning') + '</h2>' + performance.guideSteps(st) + '</section>' + performance.coverageHTML(st) +
+      '<section class="sp-panel"><h2>Document and explain</h2><p>' + esc(st.chart) + '</p><h3>Terms used in this skill</h3><dl>' + st.terms.map(t => '<dt><b>' + esc(t[0]) + '</b></dt><dd>' + esc(t[1]) + '</dd>').join('') + '</dl><details><summary>References and checklist location</summary><p>Syllabus PDF p. ' + st.syllabusPage + '; manual PDF pp. ' + esc(st.pages) + '.</p>' + sources(st.refs) + '</details></section>';
+  }
+  function guide(g) {
+    const parts = partsOf(g);
+    if (parts.length === 1) { wrap(parts[0].title, partHTML(parts[0], '', false), true); return; }
+    const n = parts.length;
+    wrap(g.title, '<section class="sp-panel"><p class="sp-pill">Week ' + g.week + ' · one check-off · ' + n + ' parts</p><p>Your syllabus lists this as one check-off. Both parts are here on one page; each keeps its own steps in its own printed order, and no steps are merged.</p>' + (g.note ? '<p class="sp-note">' + esc(g.note) + '</p>' : '') +
+      '<ol class="sp-part-list">' + parts.map((st, i) => '<li><button type="button" class="sp-button" data-action="jump-part" data-id="' + st.id + '">Part ' + (i + 1) + ': ' + esc(st.title) + ' · ' + st.steps.length + ' steps</button></li>').join('') + '</ol><div class="sp-row sp-no-print">' + button('Quiz the whole check-off', 'quiz-station', 'data-id="' + g.stations.join(',') + '"') + '</div></section>' +
+      videosHTML(parts) + equipmentHTML(parts) + parts.map((st, i) => partHTML(st, 'Part ' + (i + 1) + ' of ' + n, true)).join(''), true);
   }
   function feedback(q, item) {
     if (!item.checked) return '';
@@ -88,12 +105,14 @@
     if (!isPractice) { const target = document.getElementById(hash); if (target) target.scrollIntoView(); return; }
     if (performance.route(hash)) {}
     else if (hash === 'practice-test') quiz();
-    else if (core.stations[hash.slice(9)]) guide(core.stations[hash.slice(9)]);
+    else if (D.groups.some(g => g.id === hash.slice(9))) guide(D.groups.find(g => g.id === hash.slice(9)));
+    else if (core.stations[hash.slice(9)]) { const g = groupOf(hash.slice(9)); if (g.stations.length > 1 && g.stations[0] !== hash.slice(9)) scrollPart = hash.slice(9); guide(g); }
     else home();
     if (focus) { app.querySelector('h1').focus({ preventScroll: true }); app.scrollIntoView({ block: 'start' }); }
+    if (scrollPart) { const el = document.getElementById('sp-part-' + scrollPart); scrollPart = ''; if (el) el.scrollIntoView({ block: 'start' }); }
   }
   app.addEventListener('change', e => {
-    if (e.target.matches('[data-station]')) { const id = e.target.dataset.station; state.selected = e.target.checked ? state.selected.concat(id) : state.selected.filter(x => x !== id); save(); home(); const el = app.querySelector('[data-station="' + id + '"]'); if (el) el.focus({ preventScroll: true }); }
+    if (e.target.matches('[data-group]')) { const id = e.target.dataset.group, ids = D.groups.find(g => g.id === id).stations; state.selected = state.selected.filter(x => !ids.includes(x)).concat(e.target.checked ? ids : []); save(); home(); const el = app.querySelector('[data-group="' + id + '"]'); if (el) el.focus({ preventScroll: true }); }
     else if (e.target.id === 'sp-include-resolved') { includeResolved = e.target.checked; home(); document.getElementById('sp-include-resolved').focus({ preventScroll: true }); }
     else if (e.target.name === 'sp-answer') { core.pick(state, e.target.value); save(); const b = document.getElementById('sp-check'); if (b) b.disabled = !core.current(state).answer.length; }
   });
@@ -101,9 +120,10 @@
     const b = e.target.closest('[data-action]'); if (!b || b.disabled) return;
     const a = b.dataset.action;
     if (a === 'play-video') { const box = b.closest('.eq-video'), id = b.dataset.vid; b.outerHTML = '<div class="eq-frame"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0&playsinline=1" title="Demonstration video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>'; if (box) box.classList.add('eq-playing'); return; }
+    if (a === 'jump-part') { const el = document.getElementById('sp-part-' + b.dataset.id); if (el) { el.scrollIntoView({ block: 'start' }); const h = el.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); } return; }
     if (a === 'select-all' || a === 'select-none') { state.selected = a === 'select-all' ? D.stations.map(s => s.id) : []; save(); home(); app.querySelector('[data-action="' + a + '"]').focus({ preventScroll: true }); }
     else if (a.startsWith('start-') || a === 'quiz-station' || a === 'retry-round') {
-      const stations = a === 'quiz-station' ? [b.dataset.id] : a === 'retry-round' ? state.session.stations : selected();
+      const stations = a === 'quiz-station' ? b.dataset.id.split(',') : a === 'retry-round' ? state.session.stations : selected();
       const mode = a === 'start-misses' || a === 'retry-round' ? 'misses' : 'mixed';
       if (core.start(state, stations, mode, a === 'start-short' ? 14 : 'all', includeResolved && a !== 'retry-round')) { save(); go('#practice-test'); }
     }

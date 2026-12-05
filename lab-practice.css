@@ -207,3 +207,10 @@
 .eq-parts li { margin: 8px 0; }
 .eq-parts li b, .eq-parts li span { display: block; }
 .eq-looks { font-size: 13px; opacity: .78; }
+/* Two-part check-offs (IV push + piggyback, trach suctioning + care): one card, one page, separate steps. */
+.sp-part-label { margin: 14px 0 0; font-weight: 600; font-size: 14px; color: var(--sp-green); }
+.sp-card .sp-part-row { margin-top: 6px; }
+.sp-panel .sp-part-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.sp-panel .sp-part-list .sp-button { width: 100%; text-align: left; }
+.sp-part-head { margin: 28px 0 10px; padding: 12px 14px; border-left: 4px solid var(--sp-green); background: var(--color-neutral-900, #102219); border-radius: 8px; scroll-margin-top: 70px; }
+.sp-part-head h2 { margin: 6px 0 0; }

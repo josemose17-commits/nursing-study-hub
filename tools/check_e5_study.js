@@ -9,7 +9,7 @@ const c = vm.createContext({ window: {} });
 vm.runInContext(read('data/mh/questions.js'), c);
 const w12 = c.window.MH_Q.filter(q => q.wk === 12 && q.link !== 'c-ptsd');
 const d = vm.createContext({ window: {} }); vm.runInContext(read('data/mh5/questions.js'), d);
-const all = w12.concat(d.window.MH_Q, require('../data/mh5/week12.js').qs);
+const all = w12.concat(d.window.MH_Q, require('../data/mh5/week12.js').qs, require('../data/mh5/exam5-material.js').qs);
 const D = require('../data/e5-diagnostic.js'); D.index(all);
 const unmapped = [...all.filter(q => !D.legacy[q.id]).map(q => q.id)];
 assert.deepEqual(unmapped, [], 'every Exam 5 / week-12 question maps to a concept');
@@ -21,7 +21,7 @@ D.concepts.forEach(x => {
 });
 D.groupIds.forEach(g => assert(D.concepts.some(x => x.chapter === g), 'group ' + g + ' has concepts'));
 const page = read('Exam 5 Study.html');
-['data/e5-diagnostic.js', 'e5-diagnostic-core.js', 'e5-review.js', 'e5-diagnostic.js', 'mh.js', 'data/mh5/week12.js'].forEach(f => assert(page.includes(f + '?v='), 'Exam 5 Study loads ' + f));
+['data/e5-diagnostic.js', 'e5-diagnostic-core.js', 'e5-review.js', 'e5-diagnostic.js', 'mh.js', 'data/mh5/week12.js', 'data/mh5/exam5-material.js'].forEach(f => assert(page.includes(f + '?v='), 'Exam 5 Study loads ' + f));
 assert(/diagnosticGlobal: 'E5Diagnostic'/.test(page), 'page selects the Exam 5 controller');
 assert(page.indexOf('data/mh5/week12.js') < page.indexOf('data/e5-diagnostic.js'), 'concepts load after the questions are merged');
 assert(/'5': 'Exam 5 Study.html'/.test(read('nav.js')), 'nav tabs for Exam 5');

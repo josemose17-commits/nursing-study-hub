@@ -61,16 +61,18 @@ window.MH_CFG = { prefix: 'ef-', useGuide: false, diagnostic: true, diagnosticGl
 <script src="data/mh5/drills.js?v=202610312330"></script>
 <script src="data/mh5/questions.js?v=202611201200"></script>
 <script src="data/mh5/week12.js?v=202612051600"></script>
+<!-- Exam 5 material (Ch 12, Ch 18, six HESI cases): notes, traps, conflicts and questions merged first. -->
+<script src="data/mh5/exam5-material.js?v=202612052130"></script>
 <script>
-(function (W, A, L) {
+(function (W, A, L, M) {
   var lec = { bipolar: 'lec-bipolar', mdd: 'lec-depression', anxiety: 'lec-anxiety', ocd: 'lec-anxiety', suicide: 'lec-suicide', nssi: 'lec-suicide' };
   A.vids.forEach(function (v) { v.tags = v.tags.concat(v.tags.map(function (t) { return lec[t]; }).filter(Boolean)); });
-  W.MH_TOPICS = L.topics.concat(W.MH_TOPICS || []);
-  W.MH_Q = A.qs.concat(L.qs, W.MH_Q || []);
+  W.MH_TOPICS = M.topics.concat(L.topics, W.MH_TOPICS || []);
+  W.MH_Q = A.qs.concat(L.qs, M.qs, W.MH_Q || []);
   W.MH_VIDEOS = A.vids.concat(W.MH_VIDEOS || []);
-})(window, window.MH_A12, window.MH_WK12);
+})(window, window.MH_A12, window.MH_WK12, window.MH_E5M);
 </script>
-<script src="data/e5-diagnostic.js?v=202611201800"></script>
+<script src="data/e5-diagnostic.js?v=202612052130"></script>
 <script src="data/e4-diagnostic.js?v=202611201800"></script>
 <script src="data/learn/final.js?v=202611271900"></script>
 <script src="data/ef-diagnostic.js?v=202611201800"></script>
@@ -79,7 +81,7 @@ window.MH_CFG = { prefix: 'ef-', useGuide: false, diagnostic: true, diagnosticGl
 <script src="data/option-why.js?v=202612051600"></script>
 <script src="ef-diagnostic.js?v=202612051600"></script>
 <script src="mh.js?v=202612051600"></script>
-<script src="nav.js?v=202612051600"></script>
+<script src="nav.js?v=202612052130"></script>
 <script src="say.js?v=202611081800"></script>
 </body>
 </html>

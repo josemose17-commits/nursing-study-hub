@@ -6,18 +6,23 @@
   if (typeof module === 'object' && module.exports) module.exports = data; else root.E5DiagnosticData = data;
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
+  // The Exam 5 material (Ch 12, Ch 18 and six HESI cases, data/mh5/exam5-material.js) covers the first five groups;
+  // the names say which groups the material does not cover, so it is easy to focus a test on it.
   var GROUPS = [
-    ['mood', 'Bipolar and depression (week 12)'], ['anx', 'Anxiety and OCD (week 12)'], ['sui', 'Suicide and self-injury (week 12)'],
-    ['psy', 'Schizophrenia and antipsychotics'], ['som', 'Somatic and dissociative'], ['kid', 'Children and adolescents'],
-    ['eat', 'Eating disorders'], ['sub', 'Substance use'], ['per', 'Personality disorders'], ['neu', 'Neurocognitive disorders']
+    ['psy', 'Schizophrenia and antipsychotics · in your Exam 5 material'], ['eat', 'Eating and feeding disorders · in your Exam 5 material'],
+    ['anx', 'Anxiety, OCD and communication · in your Exam 5 material'], ['mood', 'Depression and bipolar · depression is in your Exam 5 material'],
+    ['sui', 'Suicide and self-injury · suicide is in your Exam 5 material'],
+    ['som', 'Somatic and dissociative · not in your Exam 5 material'], ['kid', 'Children and adolescents · not in your Exam 5 material'],
+    ['sub', 'Substance use · not in your Exam 5 material'], ['per', 'Personality disorders · not in your Exam 5 material'],
+    ['neu', 'Neurocognitive disorders · not in your Exam 5 material']
   ];
   var groupIds = GROUPS.map(function (g) { return g[0]; });
   function groupName(id) { var g = GROUPS.find(function (x) { return x[0] === id; }); return g ? g[1] : String(id); }
-  var LECTURE = 'Week 2 Mental Health lecture slides';
+  var LECTURE = 'Week 2 Mental Health lecture slides', MATERIAL = 'Exam 5 material: Varcarolis Ch 12 and 18, HESI case studies';
   var concepts = [];
   function add(id, group, title, link, mechanism, cues, action, evaluate, ask, key, sections) {
     var c = { id: id, chapter: group, title: title, link: link, mechanism: mechanism, cues: cues, action: action, evaluate: evaluate, ask: ask, key: key,
-      sources: [/^t-lec-/.test(link) || ['mood', 'anx', 'sui'].indexOf(group) >= 0 ? [LECTURE, 'Exam 5 Study.html#' + link] : ['Exam 5 course notes', 'Exam 5 Study.html#' + link]],
+      sources: [/^t-e5m-/.test(link) ? [MATERIAL, 'Exam 5 Study.html#' + link] : /^t-lec-/.test(link) || ['mood', 'anx', 'sui'].indexOf(group) >= 0 ? [LECTURE, 'Exam 5 Study.html#' + link] : ['Exam 5 course notes', 'Exam 5 Study.html#' + link]],
       meds: [], sections: sections || [] };
     concepts.push(c); return c;
   }
@@ -105,15 +110,32 @@
     'NSSI is a way of coping, not a suicide attempt, but it still needs safety limits and new coping skills.',
     [['lec-suicide', [4]]]);
 
+  add('relationship', 'anx', 'Therapeutic communication, defenses and termination', 't-e5m-hesi',
+    'Defense mechanisms protect against anxiety without the person being aware of them. Therapeutic responses keep the focus on the client’s feelings and experience. The relationship has phases; **termination** reviews progress and closes the relationship professionally.',
+    '“Nothing you do bothers me” said angrily (reaction formation); anger channeled into a sport (sublimation); overachieving to cover a weakness (compensation); playing a problem down (minimization); a former client calling to chat.',
+    'Acknowledge feelings; ask for an example; explore physical complaints instead of assuming anxiety; avoid “why,” “don’t worry,” false reassurance and changing the subject; in termination, summarize goals met and how to use new coping skills; redirect a former client to a follow-up appointment.',
+    'The client describes feelings, uses new coping skills and ends the relationship with a follow-up plan.',
+    'A former client calls a month after discharge just to chat. What do you do?',
+    'Feelings first; name the defense from the behavior; endings are planned and professional.',
+    [['e5m-hesi', [3]]]);
+
   // ---------- Exam 5 chapters ----------
   add('schizo', 'psy', 'Schizophrenia spectrum', 'c-schizo',
     'Excess dopamine in the mesolimbic pathway drives **positive** symptoms; low frontal activity drives **negative** and cognitive symptoms.',
     'Hallucinations (auditory most common), delusions, disorganized speech, the six A’s of negative symptoms, anosognosia, **command hallucinations**.',
-    'Don’t argue with or agree with delusions; state reality and respond to the feeling; ask what voices are saying; keep instructions simple; watch for suicide and violence risk.',
+    'Don’t argue with or agree with delusions; state reality and respond to the feeling; ask “What are you hearing?” and whether a voice tells them to do something; keep instructions simple; watch for suicide and violence risk.',
     'Fewer intrusive symptoms, tells reality from illness, takes medicine, manages daily routines.',
     'How do you respond to a patient who says voices are telling her she is worthless?',
     'Reality plus empathy. Command hallucinations are a safety issue.',
     [['spectrum', [0, 1, 2, 3, 4]]]);
+  add('psychosis-care', 'psy', 'Psychosis care: trust, voices, safety and commitment', 't-e5m-schizo',
+    'Psychosis distorts perception and belief, and anosognosia removes insight, so help can feel like a threat. **Trust** makes assessment possible. The biggest dangers are **command hallucinations**, **suicide** (20% or more attempt; risk peaks within 3 years of diagnosis and at discharge) and **violence** (best predictor: past violence).',
+    'Head tilted as if listening, mumbling at the corner, suspicious and guarded, fixed false beliefs, loose associations, sudden calm or giving things away, unable to meet basic needs (for example, lost 10 lb in 2 weeks).',
+    'Build trust first; ask “What are you hearing?” and check for commands before distracting; respond to the feeling behind a delusion; remove dangerous items at admission; do rounds at unpredictable times; say “I’m having trouble following you”; start with a structured medication group; teach early relapse signs.',
+    'The client labels voices as a symptom, stays safe, takes part in structured groups and can name early warning signs.',
+    'Which finding supports involuntary commitment: believing he is a movie star, or losing 10 lb in 2 weeks because he thinks the food is poisoned?',
+    'Trust first, commands before distraction, and danger or unmet basic needs for commitment.',
+    [['e5m-schizo', [0, 1, 4]]]);
   c = add('antipsychotic-safety', 'psy', 'Antipsychotics: EPS, NMS, clozapine and metabolic risk', 't-antipsychotics',
     'Blocking dopamine-2 in movement pathways causes **EPS**. First-generation drugs cause more EPS; second-generation drugs cause more **metabolic syndrome**. Clozapine works when others fail but can cause agranulocytosis.',
     'Acute dystonia (hours to days), akathisia, parkinsonism, tardive dyskinesia (months to years). **NMS**: fever, lead-pipe rigidity, confusion, unstable BP. Clozapine: sore throat, fever, constipation.',
@@ -181,6 +203,14 @@
     'Why is potassium the key lab in bulimia?',
     'Purging → low potassium → dysrhythmia risk.',
     [['feeding', [0, 2, 3]]]);
+  add('feeding-disorders', 'eat', 'Feeding disorders: pica, rumination and ARFID', 't-e5m-eating',
+    'Feeding disorders disturb eating **without the body image distortion** of anorexia or bulimia. **Pica** is eating nonfood; **rumination** is bringing food back up to rechew, reswallow or spit out for at least 1 month with no GI cause; **ARFID** is restricting food, often for sensory reasons, until weight or nutrition suffers.',
+    'Eating dirt, paint chips or hair; regurgitating after meals; eating only a few textures; weight loss with no fear of fatness.',
+    'Behavioral treatment is primary; watch for complications (malnutrition, lead poisoning, obstruction); involve the family; ask about body image to tell ARFID from anorexia.',
+    'Eats a wider range of foods, regains weight, stops eating nonfood or regurgitating.',
+    'Which single finding separates ARFID from anorexia nervosa?',
+    'No body image distortion means a feeding disorder, not anorexia.',
+    [['e5m-eating', [4]]]);
   c = add('alcohol', 'sub', 'Alcohol withdrawal and alcohol use disorder', 'c-alcohol',
     'Long-term alcohol use boosts GABA and suppresses glutamate; stopping causes **rebound excitation**. Thiamine deficiency causes Wernicke encephalopathy.',
     'Withdrawal begins within hours (tremor, sweating, rising BP); seizures at 12–48 hours; delirium tremens at 48–72 hours or later.',
@@ -252,13 +282,23 @@
   med(c, 'Donepezil', 'Alzheimer disease', 'Cholinesterase inhibitor', 'Pulse, GI effects', 'Give at bedtime; it slows, not cures', 'Fainting or very slow pulse: hold and report.');
   med(c, 'Memantine', 'Moderate to severe Alzheimer disease', 'NMDA antagonist', 'Dizziness, confusion', 'Often combined with donepezil', 'New severe confusion: report.');
 
+  // ---------- Exam 5 material notes (data/mh5/exam5-material.js) for the concepts it covers ----------
+  [['schizo', 'e5m-schizo', [0, 5]], ['antipsychotic-safety', 'e5m-schizo', [2, 3, 4, 5]], ['psychosis-care', 'e5m-schizo', [5]],
+    ['anorexia', 'e5m-eating', [0, 1, 2, 5, 6]], ['bulimia', 'e5m-eating', [3, 5]], ['feeding-disorders', 'e5m-eating', [5]],
+    ['anxiety-levels', 'e5m-hesi', [0]], ['ocd', 'e5m-hesi', [0, 4]], ['suicide', 'e5m-hesi', [1, 3, 5]], ['mdd', 'e5m-hesi', [1, 2, 3]],
+    ['depression-tx', 'e5m-hesi', [2, 4]], ['relationship', 'e5m-hesi', [4]]].forEach(function (m) {
+    var x = concepts.find(function (k) { return k.id === m[0]; }); x.sections = x.sections.concat([[m[1], m[2]]]);
+  });
+
   // ---------- link every question to a concept ----------
   var byLink = { 'c-bipolar': 'bipolar', 'c-mdd': 'mdd', 'c-suicide': 'suicide', 'c-nssi': 'nssi', 'c-anxiety': 'anxiety-disorders', 'c-ocd': 'ocd',
     'c-schizo': 'schizo', 't-spectrum': 'schizo', 'c-nms': 'antipsychotic-safety', 't-antipsychotics': 'antipsychotic-safety',
     'c-somatic': 'somatic', 't-somafact': 'somatic', 'c-did': 'dissociative', 't-kids': 'kids', 't-attach': 'kids', 'c-adhd': 'adhd', 'c-autism': 'autism',
     'c-anorexia': 'anorexia', 't-feeding': 'anorexia', 'c-bulimia': 'bulimia', 'c-alcohol': 'alcohol', 'c-opioid': 'opioid', 't-substances': 'substances',
     't-personality': 'personality', 'c-bpd': 'bpd', 'c-aspd': 'aspd', 'c-delirium': 'delirium', 't-neurocog': 'delirium', 'c-alz': 'alz' };
+  var known = {}; concepts.forEach(function (x) { known[x.id] = 1; });
   function conceptFor(q) {
+    if (q.c5 && known[q.c5]) return q.c5; // Exam 5 material questions name their concept
     var m = /^q5-wk12-(.+)$/.exec(q.id);
     if (m) {
       var k = m[1];

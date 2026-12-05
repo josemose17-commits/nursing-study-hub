@@ -17,7 +17,7 @@
     <div class="kicker">NRS 114 · Mental Health · Exam 5</div>
     <h1>Exam 5: learn, test, review missed.</h1>
   </div>
-  <p class="lead">Same steps as Exam 4: understand the connections, find your weak areas, then recall and apply what you missed. Covers the <b>week 12 lecture</b> (bipolar, depression, anxiety and OCD, suicide and self-injury) and the Exam 5 chapters (schizophrenia, somatic and dissociative, children, eating, substance use, personality, neurocognitive).</p>
+  <p class="lead">Same steps as Exam 4: understand the connections, find your weak areas, then recall and apply what you missed. Covers the <b>week 12 lecture</b> (bipolar, depression, anxiety and OCD, suicide and self-injury) and the Exam 5 chapters (schizophrenia, somatic and dissociative, children, eating, substance use, personality, neurocognitive). Your <b>Exam 5 material</b> (Ch 12, Ch 18 and the six HESI cases) is built in: each topic in Test says whether it is in your material, and its notes, traps and “when sources disagree” answers are under Learn.</p>
   <nav class="mh-tabs" id="mh-tabs" role="tablist" aria-label="Study">
     <button role="tab" data-go="learn">Learn</button>
     <button role="tab" data-go="test">Test</button>
@@ -61,22 +61,24 @@ window.MH_CFG = { prefix: 'e5-', useGuide: false, diagnostic: true, diagnosticGl
 <script src="data/mh5/drills.js?v=202610312330"></script>
 <script src="data/mh5/questions.js?v=202611201200"></script>
 <script src="data/mh5/week12.js?v=202612051600"></script>
+<!-- Exam 5 material (Ch 12, Ch 18, six HESI cases): notes, traps, conflicts and questions merged first. -->
+<script src="data/mh5/exam5-material.js?v=202612052130"></script>
 <script>
-(function (W, A, L) {
+(function (W, A, L, M) {
   var lec = { bipolar: 'lec-bipolar', mdd: 'lec-depression', anxiety: 'lec-anxiety', ocd: 'lec-anxiety', suicide: 'lec-suicide', nssi: 'lec-suicide' };
   A.vids.forEach(function (v) { v.tags = v.tags.concat(v.tags.map(function (t) { return lec[t]; }).filter(Boolean)); });
-  W.MH_TOPICS = L.topics.concat(W.MH_TOPICS || []);
-  W.MH_Q = A.qs.concat(L.qs, W.MH_Q || []);
+  W.MH_TOPICS = M.topics.concat(L.topics, W.MH_TOPICS || []);
+  W.MH_Q = A.qs.concat(L.qs, M.qs, W.MH_Q || []);
   W.MH_VIDEOS = A.vids.concat(W.MH_VIDEOS || []);
-})(window, window.MH_A12, window.MH_WK12);
+})(window, window.MH_A12, window.MH_WK12, window.MH_E5M);
 </script>
-<script src="data/e5-diagnostic.js?v=202611201800"></script>
+<script src="data/e5-diagnostic.js?v=202612052130"></script>
 <script src="e5-diagnostic-core.js?v=202611201800"></script>
 <script src="e5-review.js?v=202611201800"></script>
 <script src="data/option-why.js?v=202612051600"></script>
 <script src="e5-diagnostic.js?v=202612051600"></script>
 <script src="mh.js?v=202612051600"></script>
-<script src="nav.js?v=202612051600"></script>
+<script src="nav.js?v=202612052130"></script>
 <script src="say.js?v=202611081800"></script>
 </body>
 </html>

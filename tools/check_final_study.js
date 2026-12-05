@@ -10,13 +10,14 @@ const load = f => vm.runInContext(read(f), ctx, { filename: f });
 // The page's own load order: mental-health bank (week 12 kept), Exam 5 data, merge, then the concept files.
 load('data/mh/questions.js');
 ctx.window.MH_Q = ctx.window.MH_Q.filter(q => q.wk === 12 && ['bipolar', 'mdd', 'suicide', 'nssi', 'anxiety', 'ocd'].includes(q.link.slice(2)));
-const keep = ctx.window.MH_Q; load('data/mh5/questions.js'); load('data/mh5/week12.js');
-ctx.window.MH_Q = keep.concat(ctx.window.MH_WK12.qs, ctx.window.MH_Q);
+const keep = ctx.window.MH_Q; load('data/mh5/questions.js'); load('data/mh5/week12.js'); load('data/mh5/exam5-material.js');
+ctx.window.MH_Q = keep.concat(ctx.window.MH_WK12.qs, ctx.window.MH_E5M.qs, ctx.window.MH_Q);
 ['data/e5-diagnostic.js', 'data/e4-diagnostic.js', 'data/learn/final.js', 'data/ef-diagnostic.js'].forEach(load);
 const D = ctx.window.EFDiagnosticData;
 const lessons = ctx.window.LEARN_DATA.lessons.length;
 assert.equal(D.concepts.filter(c => c.id.startsWith('f:')).length, lessons, 'one concept per Final lesson');
 assert(D.concepts.some(c => c.chapter === 'mh4') && D.concepts.some(c => c.chapter === 'mh5'), 'mental-health groups present');
+assert(ctx.window.MH_E5M.qs.every(q => D.legacy[q.id] === 'e5:' + q.c5), 'Exam 5 material questions reach the Final');
 const tested = {}; D.questions.forEach(q => tested[q.concept] = 1); Object.values(D.legacy).forEach(c => tested[c] = 1);
 assert(D.concepts.every(c => tested[c.id]), 'every concept has questions');
 assert(D.concepts.every(c => D.groupIds.includes(c.chapter)), 'every concept is in a topic group');

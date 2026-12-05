@@ -10,6 +10,13 @@
 <link rel="stylesheet" href="cj-view.css?v=202610311800">
 <link rel="stylesheet" href="mh.css?v=202611171305">
 <link rel="stylesheet" href="e4-diagnostic.css?v=202611181600">
+<style>
+  .e5-src { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 10px; border-radius: 18px; border: 1px solid var(--color-divider); background: var(--color-neutral-900); max-width: 640px; }
+  .e5-src button { display: grid; gap: 2px; padding: 9px 8px; border: 0; border-radius: 14px; background: none; color: var(--color-neutral-300); font: inherit; font-size: 14px; font-weight: 600; line-height: 1.25; cursor: pointer; }
+  .e5-src button small { font-size: 12px; font-weight: 500; opacity: .85; }
+  .e5-src button[aria-pressed="true"] { background: var(--color-accent); color: #04160e; }
+  @media (max-width: 420px) { .e5-src button { font-size: 13px; padding: 9px 4px; } }
+</style>
 </head>
 <body class="cj-mode">
 <main>
@@ -17,7 +24,11 @@
     <div class="kicker">NRS 114 · Mental Health · Exam 5</div>
     <h1>Exam 5: learn, test, review missed.</h1>
   </div>
-  <p class="lead">Same steps as Exam 4: understand the connections, find your weak areas, then recall and apply what you missed. Covers the <b>week 12 lecture</b> (bipolar, depression, anxiety and OCD, suicide and self-injury) and the Exam 5 chapters (schizophrenia, somatic and dissociative, children, eating, substance use, personality, neurocognitive). Your <b>Exam 5 material</b> (Ch 12, Ch 18 and the six HESI cases) is built in: each topic in Test says whether it is in your material, and its notes, traps and “when sources disagree” answers are under Learn.</p>
+  <p class="lead">Learn, find your weak areas, then review what you missed. <b>Only my Exam 5 material</b> uses just your file (Ch 12, Ch 18 and the six HESI cases). <b>Everything</b> adds the week 12 lecture and the other Exam 5 chapters.</p>
+  <div class="e5-src" id="e5-src" role="group" aria-label="Which questions to use">
+    <button type="button" data-src="mine" aria-pressed="true">Only my Exam 5 material<small data-src-n="mine"></small></button>
+    <button type="button" data-src="all" aria-pressed="false">Everything<small data-src-n="all"></small></button>
+  </div>
   <nav class="mh-tabs" id="mh-tabs" role="tablist" aria-label="Study">
     <button role="tab" data-go="learn">Learn</button>
     <button role="tab" data-go="test">Test</button>
@@ -72,13 +83,36 @@ window.MH_CFG = { prefix: 'e5-', useGuide: false, diagnostic: true, diagnosticGl
   W.MH_VIDEOS = A.vids.concat(W.MH_VIDEOS || []);
 })(window, window.MH_A12, window.MH_WK12, window.MH_E5M);
 </script>
-<script src="data/e5-diagnostic.js?v=202612052130"></script>
-<script src="e5-diagnostic-core.js?v=202611201800"></script>
-<script src="e5-review.js?v=202611201800"></script>
+<script>
+// Which questions to use: "mine" (default) = only the Exam 5 material; "all" = everything. Read before the concept layer.
+(function (W) { var v = null; try { v = W.localStorage.getItem('e5-question-source'); } catch (e) {} W.E5_SOURCE = v === 'all' ? 'all' : 'mine'; })(window);
+</script>
+<script src="data/e5-diagnostic.js?v=202612052145"></script>
+<script>
+(function (W, D) {
+  var box = document.getElementById('e5-src'); if (!box || !D) return;
+  Array.prototype.forEach.call(box.querySelectorAll('[data-src]'), function (b) {
+    var k = b.getAttribute('data-src'), n = b.querySelector('[data-src-n]');
+    b.setAttribute('aria-pressed', String(k === D.source)); if (n) n.textContent = D.counts[k] + ' questions';
+    b.addEventListener('click', function () {
+      if (k === D.source) return;
+      try {
+        W.localStorage.setItem('e5-question-source', k);
+        // Tick every topic of the new choice: the saved topic ticks belong to the old one.
+        var prefs = JSON.parse(W.localStorage.getItem('e5-diagnostic-prefs') || 'null');
+        if (prefs && typeof prefs === 'object') { delete prefs.chapters; W.localStorage.setItem('e5-diagnostic-prefs', JSON.stringify(prefs)); }
+      } catch (e) { return; }
+      W.location.reload();
+    });
+  });
+})(window, window.E5DiagnosticData);
+</script>
+<script src="e5-diagnostic-core.js?v=202612052145"></script>
+<script src="e5-review.js?v=202612052145"></script>
 <script src="data/option-why.js?v=202612051600"></script>
-<script src="e5-diagnostic.js?v=202612051600"></script>
+<script src="e5-diagnostic.js?v=202612052145"></script>
 <script src="mh.js?v=202612051600"></script>
-<script src="nav.js?v=202612052130"></script>
+<script src="nav.js?v=202612052145"></script>
 <script src="say.js?v=202611081800"></script>
 </body>
 </html>

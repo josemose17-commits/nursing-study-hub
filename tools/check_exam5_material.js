@@ -71,6 +71,11 @@ assert.deepEqual(Array.from(mine.D.groupIds), ['psy', 'eat', 'anx', 'mood', 'sui
 assert(mine.D.concepts.every(c => Object.values(mine.D.legacy).includes(c.id)), 'material only: every concept shown has questions');
 assert(mine.D.concepts.every(c => mine.D.groupIds.includes(c.chapter)), 'material only: every concept is in a shown group');
 assert.equal(every.D.groupIds.length, 10, 'Everything keeps all ten groups');
+// Switching to "Only my Exam 5 material" after an Everything round: a sure, correct answer to a question that is no
+// longer in the bank (but whose concept still is) must not break the scores, or Learn and Test render blank.
+const C = require('../e5-diagnostic-core.js'), kept = { id: 'k1', concept: 'mdd', facet: 'mdd' };
+const st = C.evidence([{ finishedAt: 1, items: [{ q: { id: 'gone', concept: 'mdd' }, ok: true, confidence: 'sure', at: 1 }, { q: kept, ok: true, confidence: 'sure', at: 2 }] }], [kept], {});
+assert.equal(st.mdd.status, 'developing', 'scores survive a question that left the bank');
 const study = read('Exam 5 Study.html');
 assert(/id="e5-src"/.test(study) && /data-src="mine" aria-pressed="true"/.test(study) && /data-src="all"/.test(study), 'Exam 5 Study has the material / Everything switch');
 assert(/W\.E5_SOURCE = v === 'all' \? 'all' : 'mine'/.test(study), 'material only is the default');

@@ -125,10 +125,10 @@
       d.events.sort(function(a,b){return a.at-b.at;});
       d.events.forEach(function(e){last[e.id]=e;});
       var recent=d.events.slice(-3),bad=recent.some(function(e){return !e.ok||e.confidence==='unsure';});
-      Object.keys(last).forEach(function(qid){var e=last[qid];if(e.ok&&e.confidence==='sure'&&!e.legacy&&e.kind!=='repair')independent.push(qid);});
+      Object.keys(last).forEach(function(qid){var e=last[qid];if(known[qid]&&e.ok&&e.confidence==='sure'&&!e.legacy&&e.kind!=='repair')independent.push(qid);});
       var required=bank.filter(function(q){return q.concept===k;}).map(function(q){return q.facet||q.concept;});
-      var covered=independent.map(function(qid){return known[qid].facet||k;});
-      var distinct={};independent.forEach(function(qid){distinct[known[qid].evidenceId||qid]=true;});
+      var covered=independent.map(function(qid){return known[qid]&&known[qid].facet||k;});
+      var distinct={};independent.forEach(function(qid){distinct[known[qid]&&known[qid].evidenceId||qid]=true;});
       d.status=!d.events.length?'untested':bad?'weak':Object.keys(distinct).length>=2&&required.every(function(f){return covered.indexOf(f)>=0;})?'strength':'developing';
       d.right=Object.keys(last).filter(function(qid){return last[qid].ok;}).length;
       d.last=d.events.length?d.events[d.events.length-1].at:0;

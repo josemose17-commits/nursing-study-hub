@@ -51,4 +51,30 @@ for (const page of ['Exam 5 Study.html', 'Final Study.html', 'Exam 5 Map.html'])
   assert(/W\.MH_TOPICS = M\.topics\.concat\(L\.topics/.test(html) && /W\.MH_Q = A\.qs\.concat\(L\.qs, M\.qs/.test(html) && /window\.MH_E5M\);/.test(html), page + ' merges the material');
   if (at('data/e5-diagnostic.js') > 0) assert(at('data/mh5/exam5-material.js') < at('data/e5-diagnostic.js'), page + ': concepts load after the merge');
 }
+// "Only my Exam 5 material" (the page's default): the concept layer keeps just the material questions (the new ones plus
+// the older Ch 12 and Ch 18 questions), its five groups and the concepts those questions cover.
+const vm = require('vm');
+function pageData(source) {
+  const ctx = vm.createContext({ window: {} }); ctx.window.window = ctx.window; const load = f => vm.runInContext(read(f), ctx, { filename: f });
+  load('data/mh/questions.js'); const a12 = ctx.window.MH_Q.filter(q => q.wk === 12 && ['bipolar', 'mdd', 'suicide', 'nssi', 'anxiety', 'ocd'].includes(q.link.slice(2)));
+  delete ctx.window.MH_Q; ['data/mh5/questions.js', 'data/mh5/week12.js', 'data/mh5/exam5-material.js'].forEach(load);
+  ctx.window.MH_Q = a12.concat(ctx.window.MH_WK12.qs, ctx.window.MH_E5M.qs, ctx.window.MH_Q);
+  if (source) ctx.window.E5_SOURCE = source; load('data/e5-diagnostic.js'); return { D: ctx.window.E5DiagnosticData, qs: ctx.window.MH_Q };
+}
+const mine = pageData('mine'), every = pageData('all');
+const older = mine.qs.filter(q => /^q5-(sz|ap|ea)-\d+$/.test(q.id)).length;
+assert.equal(mine.D.source, 'mine'); assert.equal(every.D.source, 'all');
+assert.equal(Object.keys(mine.D.legacy).length, M.qs.length + older, 'material only: the new questions plus the older Ch 12/18 ones');
+assert(mine.qs.filter(q => mine.D.legacy[q.id]).every(q => mine.D.fromMaterial(q)), 'material only: nothing from outside the material');
+assert.equal(mine.D.counts.mine, Object.keys(mine.D.legacy).length); assert.equal(mine.D.counts.all, Object.keys(every.D.legacy).length);
+assert.deepEqual(Array.from(mine.D.groupIds), ['psy', 'eat', 'anx', 'mood', 'sui'], 'material only: its five groups');
+assert(mine.D.concepts.every(c => Object.values(mine.D.legacy).includes(c.id)), 'material only: every concept shown has questions');
+assert(mine.D.concepts.every(c => mine.D.groupIds.includes(c.chapter)), 'material only: every concept is in a shown group');
+assert.equal(every.D.groupIds.length, 10, 'Everything keeps all ten groups');
+const study = read('Exam 5 Study.html');
+assert(/id="e5-src"/.test(study) && /data-src="mine" aria-pressed="true"/.test(study) && /data-src="all"/.test(study), 'Exam 5 Study has the material / Everything switch');
+assert(/W\.E5_SOURCE = v === 'all' \? 'all' : 'mine'/.test(study), 'material only is the default');
+assert(study.indexOf("W.E5_SOURCE =") < study.indexOf('data/e5-diagnostic.js'), 'the choice is read before the concept layer');
+assert(!/E5_SOURCE/.test(read('Final Study.html')), 'the Final always gets everything');
+console.log(`✓ Exam 5 material only: ${mine.D.counts.mine} questions (${M.qs.length} new + ${older} older Ch 12/18), ${mine.D.concepts.length} concepts in 5 groups; Everything: ${mine.D.counts.all}`);
 console.log(`✓ Exam 5 material: ${M.topics.length} note topics, ${M.qs.length} questions (psychosis ${per.psy}, eating ${per.eat}, anxiety/OCD/communication ${per.anx}, depression ${per.mood}, suicide ${per.sui}); correct longest ${Math.round(longest / single.length * 100)}%`);

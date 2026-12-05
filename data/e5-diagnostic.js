@@ -16,8 +16,15 @@
     ['sub', 'Substance use · not in your Exam 5 material'], ['per', 'Personality disorders · not in your Exam 5 material'],
     ['neu', 'Neurocognitive disorders · not in your Exam 5 material']
   ];
-  var groupIds = GROUPS.map(function (g) { return g[0]; });
-  function groupName(id) { var g = GROUPS.find(function (x) { return x[0] === id; }); return g ? g[1] : String(id); }
+  // "Only my Exam 5 material" (Exam 5 Study sets window.E5_SOURCE = 'mine' before this file): tests use only the
+  // questions written from the material plus the older Ch 12 and Ch 18 questions, and only the material's five
+  // groups and the concepts those questions cover are shown. Any other page (the Final) gets everything.
+  var MINE = !!(root && root.E5_SOURCE === 'mine');
+  var MINE_NAMES = { psy: 'Schizophrenia and antipsychotics', eat: 'Eating and feeding disorders', anx: 'Anxiety, OCD and communication', mood: 'Depression', sui: 'Suicide' };
+  var SHOWN = MINE ? GROUPS.filter(function (g) { return MINE_NAMES[g[0]]; }).map(function (g) { return [g[0], MINE_NAMES[g[0]]]; }) : GROUPS;
+  var groupIds = SHOWN.map(function (g) { return g[0]; });
+  function groupName(id) { var g = SHOWN.find(function (x) { return x[0] === id; }) || GROUPS.find(function (x) { return x[0] === id; }); return g ? g[1] : String(id); }
+  function fromMaterial(q) { return !!q.c5 || /^q5-(sz|ap|ea)-\d+$/.test(q.id); }
   var LECTURE = 'Week 2 Mental Health lecture slides', MATERIAL = 'Exam 5 material: Varcarolis Ch 12 and 18, HESI case studies';
   var concepts = [];
   function add(id, group, title, link, mechanism, cues, action, evaluate, ask, key, sections) {
@@ -297,7 +304,9 @@
     'c-anorexia': 'anorexia', 't-feeding': 'anorexia', 'c-bulimia': 'bulimia', 'c-alcohol': 'alcohol', 'c-opioid': 'opioid', 't-substances': 'substances',
     't-personality': 'personality', 'c-bpd': 'bpd', 'c-aspd': 'aspd', 'c-delirium': 'delirium', 't-neurocog': 'delirium', 'c-alz': 'alz' };
   var known = {}; concepts.forEach(function (x) { known[x.id] = 1; });
-  function conceptFor(q) {
+  var live = null; // concepts kept in material-only mode; set once the questions are indexed
+  function conceptFor(q) { var id = MINE && !fromMaterial(q) ? null : anyConcept(q); return id && (!live || live[id]) ? id : null; }
+  function anyConcept(q) {
     if (q.c5 && known[q.c5]) return q.c5; // Exam 5 material questions name their concept
     var m = /^q5-wk12-(.+)$/.exec(q.id);
     if (m) {
@@ -318,10 +327,13 @@
   var legacy = {};
   function index(qs) { (qs || []).forEach(function (q) { var id = conceptFor(q); if (id) legacy[q.id] = id; }); return legacy; }
   if (root && root.MH_Q) index(root.MH_Q);
+  var counts = { mine: 0, all: 0 };
+  ((root && root.MH_Q) || []).forEach(function (q) { if (anyConcept(q)) { counts.all++; if (fromMaterial(q)) counts.mine++; } });
+  if (MINE) { var used = {}; Object.keys(legacy).forEach(function (k) { used[legacy[k]] = 1; }); concepts = concepts.filter(function (x) { return used[x.id]; }); live = used; }
 
   var sections = {};
   concepts.forEach(function (x) { if (x.sections.length) sections[x.id] = x.sections; });
   return { concepts: concepts, questions: [], legacy: legacy, index: index, conceptFor: conceptFor, refs: {}, sections: sections,
     connection: function (q) { return q.concept; }, aliases: {}, referenceText: function (s) { return String(s); }, referenceCard: function (card) { return card; },
-    groupIds: groupIds, groupName: groupName, groups: GROUPS };
+    groupIds: groupIds, groupName: groupName, groups: SHOWN, source: MINE ? 'mine' : 'all', counts: counts, fromMaterial: fromMaterial };
 });

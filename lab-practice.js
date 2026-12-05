@@ -19,6 +19,7 @@
     app.innerHTML = (back ? '<div class="sp-row sp-no-print">' + link('← Practice home', '#practice') + '</div>' : '') + '<header><div class="kicker">NRS 114 · skills lab</div><h1 tabindex="-1">' + esc(title) + '</h1></header>' + content;
   }
   const performance = window.LabPerformance.create({ data: D, core, state, save, esc, wrap, link, app, render });
+  const partsTest = window.LabParts.create({ data: D, wrap, esc, link, app, render });
   // One card and one page per check-off on the syllabus. IV push + piggyback and trach suctioning + care are
   // each one check-off with two parts; every part keeps its own steps in its own printed order.
   const groupOf = id => D.groups.find(g => g.stations.includes(id));
@@ -30,12 +31,12 @@
     wrap('Practice your check-offs', '<p class="lead">Learn every required checklist item, then practise by tapping: pick the next step, or put the whole procedure in order. Five check-offs, one card each. IV push + piggyback and trach suctioning + care are each one check-off with two parts; each part keeps its own steps, exactly as your sheet prints them.</p>' +
       '<p class="sp-note">Practice scores and self-ratings are separate from your instructor’s test-off record. Safety checkpoints are study priorities; faculty determines the grading rubric.</p>' +
       (active ? '<section class="sp-panel"><h2>Continue your round</h2><p>' + core.score(state).checked + ' of ' + core.score(state).total + ' questions checked. Your answers and position are saved.</p>' + link('Resume round', '#practice-test') + '</section>' : '') +
-      '<section class="sp-panel"><h2>Choose your check-offs</h2><p class="sp-dim">Select check-offs for a mixed round or for reviewing misses. You can study or rehearse any of them.</p><div class="sp-row">' + button('Select all', 'select-all') + button('Clear selection', 'select-none') + '</div><div class="sp-grid" style="margin-top:12px">' + D.groups.map(g => {
+      '<section class="sp-panel"><h2>Choose your check-offs</h2><p class="sp-dim">Select check-offs for a mixed round or for reviewing misses. You can study or rehearse any of them.</p><div class="sp-row">' + button('Select all', 'select-all') + button('Clear selection', 'select-none') + link('Test all equipment parts', '#practice-parts-all') + '</div><div class="sp-grid" style="margin-top:12px">' + D.groups.map(g => {
         const parts = partsOf(g), ids = g.stations, sum = f => parts.reduce((t, st) => t + f(st), 0);
         const total = sum(st => st.steps.length), n = core.bank(state, ids, false).length, weakSteps = core.stepBank(state, ids, false).length;
         const rated = sum(st => st.steps.filter(step => state.rehearsal[step.id] && state.rehearsal[step.id].rating).length);
         const practise = st => link('Next step', '#practice-rehearse-' + st.id) + link('Whole procedure', '#practice-full-' + st.id);
-        return '<article class="sp-card"><label><input type="checkbox" data-group="' + g.id + '"' + (ids.every(id => selected().includes(id)) ? ' checked' : '') + '><span>' + esc(parts.length > 1 ? g.title : parts[0].title) + '</span></label><p class="sp-dim">Week ' + g.week + ' · ' + (parts.length > 1 ? parts.length + ' parts · ' : '') + total + ' checkpoints · ' + sum(st => st.questions.length) + ' questions</p><p class="sp-dim">' + weakSteps + ' weak procedure steps · ' + n + ' decision-question misses</p><p class="sp-dim">' + rated + '/' + total + ' checkpoints self-reviewed</p><div class="sp-row">' + link('Study guide', '#practice-' + g.id) + (parts.length > 1 ? '' : practise(parts[0])) + '</div>' +
+        return '<article class="sp-card"><label><input type="checkbox" data-group="' + g.id + '"' + (ids.every(id => selected().includes(id)) ? ' checked' : '') + '><span>' + esc(parts.length > 1 ? g.title : parts[0].title) + '</span></label><p class="sp-dim">Week ' + g.week + ' · ' + (parts.length > 1 ? parts.length + ' parts · ' : '') + total + ' checkpoints · ' + sum(st => st.questions.length) + ' questions</p><p class="sp-dim">' + weakSteps + ' weak procedure steps · ' + n + ' decision-question misses</p><p class="sp-dim">' + rated + '/' + total + ' checkpoints self-reviewed' + (partsTest.bestText(g.id) ? ' · ' + partsTest.bestText(g.id) : '') + '</p><div class="sp-row">' + link('Study guide', '#practice-' + g.id) + link('Test the parts', '#practice-parts-' + g.id) + (parts.length > 1 ? '' : practise(parts[0])) + '</div>' +
           (parts.length > 1 ? parts.map((st, i) => '<p class="sp-part-label">Part ' + (i + 1) + ' · ' + esc(st.title) + '</p><div class="sp-row sp-part-row">' + practise(st) + '</div>').join('') : '') + '</article>';
 }).join('') + '</div></section>' +
       performance.homeHTML() + '<section class="sp-panel" id="practice-round"><h2>Decision questions</h2><p>New rounds mix decisions, safety problems, select-all questions, and sequencing. Short rounds include every selected station.</p><div class="sp-row">' + button(active ? 'Start new short round' : 'Start short round', 'start-short', '', !selected().length) + button(active ? 'Start new full round' : 'Test all selected questions', 'start-all', '', !selected().length) + '</div><p class="sp-dim">Short: up to 14 questions. Full: 6 per selected station. Select-all and sequence questions require the complete correct response for this practice score.</p><h3>Redo misses from every attempt</h3><p>' + open + ' open misses · ' + (all - open) + ' previously corrected, in selected stations.</p><label class="sp-row"><input type="checkbox" id="sp-include-resolved"' + (includeResolved ? ' checked' : '') + '> Include previously corrected misses</label><p>' + button('Redo selected misses', 'start-misses', '', !(includeResolved ? all : open)) + '</p><p class="sp-dim">A correct retry marks a miss corrected and keeps it available. A future wrong answer reopens it.</p></section>' +
@@ -63,7 +64,8 @@
   }
   function equipmentHTML(parts) {
     const keys = eqList(parts, 'diagrams'); if (!keys.length) return '';
-    return '<section class="sp-panel"><h2>Know your equipment</h2><p class="sp-dim">Every part you will touch, what it looks like and what it is for. Drawings are simplified, not to scale; numbers match the list.</p>' +
+    const g = groupOf(parts[0].id);
+    return '<section class="sp-panel"><h2>Know your equipment</h2><p class="sp-dim">Every part you will touch, what it looks like and what it is for. Drawings are simplified, not to scale; numbers match the list.</p><div class="sp-row sp-no-print">' + link('Test the parts: find it, name it, what it is for', '#practice-parts-' + g.id) + '</div>' +
       keys.map(k => { const d = EQ.diagrams[k]; return '<figure class="eq-fig"><figcaption><b>' + esc(d.title) + '</b></figcaption>' + d.svg + '<ol class="eq-parts">' +
         d.parts.map(p => '<li><b>' + esc(p[0]) + '</b><span class="eq-looks">Looks like: ' + esc(p[1]) + '</span><span>' + esc(p[2]) + '</span></li>').join('') + '</ol></figure>'; }).join('') + '</section>';
   }
@@ -103,7 +105,7 @@
     document.querySelectorAll('.sp-tabs a').forEach(a => { if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (window.LabDaily) { if (isDaily) { window.LabDaily.render(); return; } window.LabDaily.stop(); }
     if (!isPractice) { const target = document.getElementById(hash); if (target) target.scrollIntoView(); return; }
-    if (performance.route(hash)) {}
+    if (performance.route(hash) || partsTest.route(hash)) {}
     else if (hash === 'practice-test') quiz();
     else if (D.groups.some(g => g.id === hash.slice(9))) guide(D.groups.find(g => g.id === hash.slice(9)));
     else if (core.stations[hash.slice(9)]) { const g = groupOf(hash.slice(9)); if (g.stations.length > 1 && g.stations[0] !== hash.slice(9)) scrollPart = hash.slice(9); guide(g); }

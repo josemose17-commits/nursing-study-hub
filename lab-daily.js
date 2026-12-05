@@ -8,6 +8,7 @@
   var M = {}; B.forEach(function (x) { M[x.id] = x; });
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function chip(t) { return window.LabVisuals ? window.LabVisuals.chipForText(t) : ''; } // action icon for a step (lab-visuals.js)
   function clock(ms) { ms = Math.max(0, Math.round(ms / 1000)); var h = Math.floor(ms / 3600), m = Math.floor(ms % 3600 / 60), s = ms % 60; return (h ? h + ':' + ('0' + m).slice(-2) : m) + ':' + ('0' + s).slice(-2); }
   function mins(ms) { var m = Math.round(ms / 60000); return m < 1 ? '<1 min' : m + ' min'; }
   function btn(text, act, extra, cls) { return '<button type="button" class="sp-button' + (cls ? ' ' + cls : '') + '" data-daily="' + act + '" ' + (extra || '') + '>' + esc(text) + '</button>'; }
@@ -46,10 +47,10 @@
   function run() {
     var c = C.current(S, B); if (!c) { location.hash = S.run && S.run.finished ? '#daily-done' : '#daily'; return; }
     var r = c.run, ch = c.chunk, sk = c.skill, done = r.placed.length === ch.steps.length, b = C.budgets(S, B);
-    var placed = r.placed.map(function (i) { var st = ch.steps[i]; return '<li class="ld-placed">' + esc(st.text) + (done && st.critical ? ' <span class="sp-pill">safety</span>' : '') + (done && st.why ? '<small>' + esc(st.why) + '</small>' : '') + '</li>'; }).join('');
+    var placed = r.placed.map(function (i) { var st = ch.steps[i]; return '<li class="ld-placed">' + chip(st.text) + esc(st.text) + (done && st.critical ? ' <span class="sp-pill">safety</span>' : '') + (done && st.why ? '<small>' + esc(st.why) + '</small>' : '') + '</li>'; }).join('');
     var choices = done ? '' : '<div class="ld-choices">' + r.shuffle.filter(function (i) { return r.placed.indexOf(i) < 0; }).map(function (i) {
       var cls = flash === i ? ' ld-wrong' : r.hint && i === r.placed.length ? ' ld-hint' : '';
-      return '<button type="button" class="ld-step' + cls + '" data-daily="pick" data-i="' + i + '">' + (flash === i ? '<b aria-hidden="true">✕ </b>' : r.hint && i === r.placed.length ? '<b aria-hidden="true">→ </b>' : '') + esc(ch.steps[i].text) + '</button>';
+      return '<button type="button" class="ld-step' + cls + '" data-daily="pick" data-i="' + i + '">' + (flash === i ? '<b aria-hidden="true">✕ </b>' : r.hint && i === r.placed.length ? '<b aria-hidden="true">→ </b>' : '') + chip(ch.steps[i].text) + '<span class="lv-choice-text">' + esc(ch.steps[i].text) + '</span></button>';
     }).join('') + '</div>';
     var nextLabel = r.ci < sk.chunks.length - 1 ? 'Next steps →' : r.si < r.list.length - 1 ? 'Next skill: ' + M[r.list[r.si + 1]].title + ' →' : 'Finish today’s run';
     el.innerHTML = '<div class="ld-bar"><span>Skill ' + (r.si + 1) + ' of ' + r.list.length + '</span><span data-ld="skill-time"></span><span data-ld="total-time"></span><span data-ld="pace"></span></div>' +

@@ -214,3 +214,44 @@
 .sp-panel .sp-part-list .sp-button { width: 100%; text-align: left; }
 .sp-part-head { margin: 28px 0 10px; padding: 12px 14px; border-left: 4px solid var(--sp-green); background: var(--color-neutral-900, #102219); border-radius: 8px; scroll-margin-top: 70px; }
 .sp-part-head h2 { margin: 6px 0 0; }
+/* Visual steps (lab-visuals.js): action icon tiles, lit-up equipment parts, icons on every choice. */
+.lv-svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.lv-big { width: 30px; height: 30px; }
+.lv-chip { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(47,191,106,.14); color: #8fe0ad; flex: none; vertical-align: middle; margin-right: 8px; }
+.lv-chip.lv-safe, .lv-tile.lv-safe { background: rgba(240,180,60,.16); color: #f0c46a; }
+.lp-choice:has(.lv-chip), .ld-step:has(.lv-chip) { display: flex; align-items: flex-start; gap: 2px; }
+.lv-choice-text { display: block; flex: 1; min-width: 0; }
+.lv-with { display: flex; align-items: center; }
+.lp-placed .lv-chip, .ld-placed .lv-chip { width: 26px; height: 26px; border-radius: 8px; }
+.lp-placed .lv-chip .lv-svg, .ld-placed .lv-chip .lv-svg { width: 16px; height: 16px; }
+.lv-step { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0 10px; flex-wrap: wrap; }
+.lv-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 84px; min-height: 76px; padding: 8px 6px; border-radius: 12px; background: rgba(47,191,106,.12); color: #8fe0ad; text-align: center; font-size: 11.5px; font-weight: 600; line-height: 1.2; flex: none; }
+.lv-tile span { color: var(--color-neutral-100, #e6efe9); }
+.lv-fig { margin: 0; flex: 1 1 220px; min-width: 0; max-width: 360px; }
+.lv-fig .eq-svg { max-width: 100%; }
+.lv-fig figcaption { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 13px; }
+.lv-fig-small { max-width: 300px; }
+.lpq-missed .lv-fig figcaption { flex-direction: column; gap: 2px; }
+.lpq-missed { display: grid; gap: 16px; }
+@media (min-width: 640px) { .lpq-missed { grid-template-columns: 1fr 1fr; } }
+.lv-part { display: inline-flex; align-items: center; gap: 5px; }
+.lv-n { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: #4ade80; color: #062b14; font-size: 12px; font-weight: 800; }
+.eq-focus .eq-cold { opacity: .28; }
+.eq-hot circle { fill: #4ade80; stroke: #062b14; }
+.eq-svg .eq-hot text, .eq-svg .eq-wrong text { fill: #062b14; font-weight: 800; }
+.eq-ring { fill: none; stroke: #4ade80; stroke-width: 3; opacity: .9; }
+.eq-ring-wrong { stroke: #e2685b; stroke-dasharray: 4 3; }
+.eq-wrong circle { fill: #e2685b; stroke: #3a0d08; }
+.eq-tap { cursor: pointer; }
+.eq-tap .eq-hit { fill: transparent; stroke: none; }
+.eq-tap:hover circle:not(.eq-hit), .eq-tap:focus circle:not(.eq-hit) { fill: #fff2c8; }
+.eq-tap:focus { outline: none; }
+.eq-tap:focus circle:not(.eq-hit) { stroke: #fff; stroke-width: 3; }
+/* Parts test */
+.lpq-kind { margin: 10px 0 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--sp-green); font-weight: 700; }
+.lpq-ask { font-size: 18px; margin: 4px 0 8px; }
+.lpq-fig { margin: 0 0 12px; }
+.lpq-fig .eq-svg { max-width: 520px; }
+.lpq-name { display: flex; align-items: center; gap: 8px; font-size: 17px; }
+.lpq-answer .lv-n { flex: none; }
+.lp-opt-title .lv-n { margin-right: 6px; }

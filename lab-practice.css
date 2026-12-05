@@ -255,3 +255,9 @@
 .lpq-name { display: flex; align-items: center; gap: 8px; font-size: 17px; }
 .lpq-answer .lv-n { flex: none; }
 .lp-opt-title .lv-n { margin-right: 6px; }
+/* Decision questions: equipment drawing under the scenario */
+.lv-q-fig { margin: 6px 0 14px; max-width: 420px; }
+.lv-cap-head { width: 100%; font-weight: 700; font-size: 12px; letter-spacing: .04em; color: var(--sp-green); }
+.sp-order li > span .lv-chip, .lv-order .lv-chip { width: 28px; height: 28px; border-radius: 8px; margin-right: 8px; }
+.lv-order li { display: flex; align-items: center; margin: 4px 0; }
+.lp-done .lv-step { margin: 6px 0; }

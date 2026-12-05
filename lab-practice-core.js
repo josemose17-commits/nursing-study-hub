@@ -40,7 +40,7 @@
       });
       const f = raw.flow;
       if (f && Array.isArray(f.items) && f.items.length && f.items.length <= Object.keys(detailed).length && unique(f.items.map(i => i && i.sid)).length === f.items.length && f.items.every(i => i && detailed[i.sid] && (i.rating === '' || validRating(i.sid, i.rating)) && (!i.rating || i.revealed)) && Number.isInteger(f.index) && f.index >= 0 && f.index < f.items.length && f.items.every((i,n) => n >= f.index || i.rating) && (!f.complete || f.items.every(i => i.rating))) {
-        s.flow = { mode: f.mode === 'weak' ? 'weak' : 'flow', station: stations[f.station] ? f.station : detailed[f.items[0].sid].station, index: f.index, complete: !!f.complete, items: f.items.map(i => ({ sid: i.sid, note: typeof i.note === 'string' ? i.note.slice(0,1600) : '', hint: !!i.hint, revealed: !!i.revealed, rating: i.hint && i.rating === 'independent' ? 'prompted' : i.rating, missRecorded: !!i.missRecorded })) };
+        s.flow = { mode: ['weak', 'all'].includes(f.mode) ? f.mode : 'flow', station: stations[f.station] ? f.station : detailed[f.items[0].sid].station, index: f.index, complete: !!f.complete, items: f.items.map(i => ({ sid: i.sid, note: typeof i.note === 'string' ? i.note.slice(0,1600) : '', hint: !!i.hint, revealed: !!i.revealed, rating: i.hint && i.rating === 'independent' ? 'prompted' : i.rating, missRecorded: !!i.missRecorded })) };
       }
       const run = raw.run;
       if (run && stations[run.station] && ['perform','review','complete'].includes(run.stage)) {

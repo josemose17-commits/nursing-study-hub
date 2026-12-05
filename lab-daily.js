@@ -1,7 +1,7 @@
 // Daily skills run view on Lab Check-offs (#daily, #daily-run, #daily-done). Logic lives in lab-daily-core.js.
 (function () {
   'use strict';
-  var C = window.LabDailyCore, B = C.build(window.LAB_SKILLS || []), el = document.getElementById('lab-daily');
+  var C = window.LabDailyCore, B = C.build(C.together(window.LAB_SKILLS || [])), el = document.getElementById('lab-daily');
   var KEY = 'clin-lab-daily-v1', groups = {}, flash = null, said = '', timer = null;
   (window.LAB_GROUPS || []).forEach(function (g) { groups[g[0]] = g[1]; });
   var S; try { S = C.restore(JSON.parse(localStorage.getItem(KEY)), B); } catch (e) { S = C.fresh(B); }

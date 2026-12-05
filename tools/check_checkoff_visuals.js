@@ -40,7 +40,7 @@ const store = {}; W.localStorage = { getItem: k => store[k] || null, setItem: (k
 vm.runInContext('localStorage = window.localStorage', ctx);
 const PT = W.LabParts.create({ data: D, wrap: (t, h) => { shown = t + '\n' + h; }, esc: s => String(s), link: (t, h) => t, app: fake, render: () => {} });
 let parts = 0;
-for (const g of D.groups.concat([{ id: 'all' }])) {
+for (const g of D.checkoffs.concat([{ id: 'all' }])) {
   const keys = PT.groupDiagrams(g.id); assert(keys.length, g.id + ' has drawings to test');
   assert(PT.route('practice-parts-' + g.id), 'route opens for ' + g.id);
   const r = JSON.parse(store['clin-parts-v1']).round, want = keys.reduce((t, k) => t + EQ.diagrams[k].parts.length, 0);
@@ -54,4 +54,4 @@ assert(!PT.route('practice-parts-nope'), 'unknown check-off is not a parts route
 const page = read('Lab Check-offs.html');
 const at = f => page.indexOf(f);
 assert(at('data/checkoff-step-visuals.js') > 0 && at('lab-visuals.js') > 0 && at('lab-parts.js') > 0 && at('lab-parts.js') < at('lab-practice.js'), 'Lab Check-offs loads the visual scripts before lab-practice.js');
-console.log('✓ Visual check-offs: ' + steps + ' steps with action icons, ' + lit + ' with lit-up equipment parts; parts test rounds for ' + D.groups.length + ' check-offs (' + parts + ' part questions) and all equipment.');
+console.log('✓ Visual check-offs: ' + steps + ' steps with action icons, ' + lit + ' with lit-up equipment parts; parts test rounds for ' + D.checkoffs.length + ' check-offs (' + parts + ' part questions) and all equipment.');

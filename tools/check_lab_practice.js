@@ -7,7 +7,8 @@ const D = require('../data/nrs114-skills'), C = require('../lab-practice-core');
 const clone = x => JSON.parse(JSON.stringify(x));
 let seed = 721; const core = C.create(D, () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646);
 const all = D.stations.map(s => s.id);
-assert.equal(all.length, 7); assert.equal(D.groups.length, 5);
+assert.equal(all.length, 7); assert.equal(D.groups.length, 5); assert.equal(D.checkoffs.length, 4);
+assert.deepEqual(D.checkoffs.flatMap(g => g.stations).sort(), all.slice().sort(), 'every station is on exactly one practice card');
 const qs = D.stations.flatMap(s => s.questions);
 assert.equal(qs.length, 42); assert.equal(new Set(qs.map(q => q.id)).size, 42);
 for (const st of D.stations) {

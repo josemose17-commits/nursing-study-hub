@@ -15,10 +15,10 @@
     function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
     const B = (text, action, attrs) => '<button type="button" class="sp-button" data-parts="' + action + '" ' + (attrs || '') + '>' + esc(text) + '</button>';
     function groupDiagrams(id) {
-      const groups = id === 'all' ? D.groups : D.groups.filter(g => g.id === id);
+      const groups = id === 'all' ? D.checkoffs : D.checkoffs.filter(g => g.id === id);
       return groups.flatMap(g => g.stations).flatMap(s => (EQ.stations[s] || {}).diagrams || []).filter((k, i, a) => a.indexOf(k) === i && EQ.diagrams[k]);
     }
-    function title(id) { const g = D.groups.find(x => x.id === id); return id === 'all' ? 'All check-off equipment' : g ? g.title : ''; }
+    function title(id) { const g = D.checkoffs.find(x => x.id === id); return id === 'all' ? 'All check-off equipment' : g ? g.title : ''; }
     function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
     function options(k, n) { const d = EQ.diagrams[k], others = shuffle(d.parts.map((_, i) => i + 1).filter(x => x !== n)).slice(0, 3); return shuffle(others.concat(n)); }
     function start(id) {
@@ -66,7 +66,7 @@
     function route(hash) {
       if (!hash.startsWith('practice-parts-')) return false;
       const id = hash.slice(15);
-      if (id !== 'all' && !D.groups.some(g => g.id === id)) return false;
+      if (id !== 'all' && !D.checkoffs.some(g => g.id === id)) return false;
       // A finished round shows its results once; coming back later starts a fresh round. An unfinished round resumes.
       if (!S.round || S.round.id !== id || (S.round.done && !justFinished)) start(id);
       justFinished = false;

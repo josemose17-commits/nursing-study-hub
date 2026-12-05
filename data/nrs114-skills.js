@@ -234,6 +234,11 @@
     { id: 'trach', title: 'Tracheostomy suctioning & care', week: 4, syllabusPage: 16, stations: ['trach-suction', 'trach-care'] },
     { id: 'gtube', title: 'Medication via G-tube', week: 8, syllabusPage: 18, stations: ['gtube'] }
   ];
+  // Practice cards: skills that belong together share one card and one page, with each part's steps kept separate.
+  // Blood administration and the transfusion reaction are two syllabus test-offs, practised together here.
+  const checkoffs = [groups[0],
+    { id: 'blood', title: 'Blood transfusion & reaction', week: 3, syllabusPage: 15, stations: ['blood', 'reaction'], intro: 'Your syllabus lists these as two test-offs that go together: giving the blood, then what to do if a reaction starts. Both are here on one page; each keeps its own steps in its own printed order, and no steps are merged.' },
+    groups[3], groups[4]];
   const discrepancies = [
     { id: 'iv-title', title: 'IV heading and procedure disagree', manual: 'Manual pp. 52–54: “IV fluids & piggyback” heading, but the actions describe IV push through a saline lock.', practice: 'Study both IV push and secondary infusion. The secondary-infusion guide is an added evidence-based procedure, not missing text presented as an official school rubric.', ask: 'Will I demonstrate IV push, a secondary infusion, medication addition to a bag, or more than one? Which pump and drug reference will be used?', refs: ['ivpush', 'secondary'] },
     { id: 'blood-watch', title: 'Five minutes is not the complete early observation period', manual: 'Manual p. 58, step 23 says to remain for the first five minutes.', practice: 'Current references emphasize close observation for the first 15 minutes of each component and observations at baseline, 15 minutes and completion, with more checks as policy/condition requires.', ask: 'Please confirm the current bedside observation and vital-sign schedule used for our test-off.', refs: ['observe', 'blood'] },
@@ -258,6 +263,6 @@
     st.steps.forEach(s => { s.id = st.id + ':' + s.id; });
     st.questions.forEach(q => { q.id = st.id + ':' + q.id; q.station = st.id; q.refs = st.refs.slice(); });
   });
-  return { version: 1, checked: '2026-10-31', title: 'NRS 114 checkoff practice', refs, groups, stations, discrepancies, supporting,
+  return { version: 1, checked: '2026-10-31', title: 'NRS 114 checkoff practice', refs, groups, checkoffs, stations, discrepancies, supporting,
     courseSources: { syllabus: 'Uploaded NRS 114 WEC syllabus, final revision 08/2026, PDF pp. 5, 14–18, 20.', manual: 'Uploaded ECC Skills Lab Practice & Test-off Manual, revised 01/2026, PDF pp. 5, 42–45, 52–61, 67–70.' } };
 });

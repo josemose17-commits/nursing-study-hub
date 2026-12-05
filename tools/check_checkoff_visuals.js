@@ -51,7 +51,18 @@ for (const g of D.checkoffs.concat([{ id: 'all' }])) {
   if (g.id !== 'all') parts += want;
 }
 assert(!PT.route('practice-parts-nope'), 'unknown check-off is not a parts route');
+// Decision questions: every one has a drawing from its own station, valid parts, and lit answer parts after Check.
+const QV = W.CHECKOFF_QUESTION_VISUALS; let qn = 0;
+for (const st of D.stations) for (const q of st.questions) {
+  const e = QV[q.id]; assert(e, 'No drawing for question ' + q.id); qn++;
+  assert((EQ.stations[st.id].diagrams || []).includes(e[0]), q.id + ': drawing ' + e[0] + ' is not one of ' + st.id + '’s drawings');
+  for (const n of e[1].concat(e[2])) assert(Number.isInteger(n) && n >= 1 && n <= EQ.diagrams[e[0]].parts.length, q.id + ': part ' + n + ' is not on ' + e[0]);
+  assert(e[2].length, q.id + ': the answer lights at least one part');
+  assert.equal((V.questionVisual(q, false).match(/class="eq-num eq-hot"/g) || []).length, e[1].length, q.id + ': scenario parts lit before Check');
+  assert.equal((V.questionVisual(q, true).match(/class="eq-num eq-hot"/g) || []).length, e[2].length, q.id + ': answer parts lit after Check');
+}
+assert.equal(Object.keys(QV).length, qn, 'no drawings for questions that do not exist');
 const page = read('Lab Check-offs.html');
 const at = f => page.indexOf(f);
 assert(at('data/checkoff-step-visuals.js') > 0 && at('lab-visuals.js') > 0 && at('lab-parts.js') > 0 && at('lab-parts.js') < at('lab-practice.js'), 'Lab Check-offs loads the visual scripts before lab-practice.js');
-console.log('✓ Visual check-offs: ' + steps + ' steps with action icons, ' + lit + ' with lit-up equipment parts; parts test rounds for ' + D.checkoffs.length + ' check-offs (' + parts + ' part questions) and all equipment.');
+console.log('✓ Visual check-offs: ' + steps + ' steps with action icons, ' + lit + ' with lit-up equipment parts; parts test rounds for ' + D.checkoffs.length + ' check-offs (' + parts + ' part questions) and all equipment; drawings on all ' + qn + ' decision questions.');

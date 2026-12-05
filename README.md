@@ -192,3 +192,8 @@ Progress is stored in the browser's localStorage, so it stays on the device and 
 
 - `D.checkoffs` in `data/nrs114-skills.js` lists the practice cards: 4 now, with **Blood transfusion & reaction** (administration as Part 1, the suspected reaction as Part 2) joining IV push + piggyback and trach suctioning + care. `D.groups` still lists the syllabus's 5 named test-offs for the "What is actually tested?" table. Each part keeps its own steps; `#practice-reaction` opens the combined page at Part 2, and the parts test for this card covers the blood set and the reaction kit.
 - The **Daily run** does the same: `LabDailyCore.together()` makes the reaction the second part ("If a reaction starts") of *Blood transfusion and reaction*, with every step kept in order.
+
+## Pictures in every test and Test all steps (December 5, 2026)
+
+- **Decision questions** (*Test all selected questions*, short rounds, per-part quizzes) show the station's equipment drawing under the scenario. Before you answer, only the parts the scenario names are lit; after **Check**, the parts in the right answer light up and are named. Mapping: `CHECKOFF_QUESTION_VISUALS` in `data/checkoff-step-visuals.js` (all 42 questions). Put-in-order questions show an action icon on every step.
+- **Test all steps** (home, next to *Test all equipment parts*; `#practice-steps-all`): *What comes next?* straight through every step of the selected check-offs (154 when all are selected), with icons on each choice, the step's picture after you answer, and the picture of the step you just finished above each question. It resumes after a reload.

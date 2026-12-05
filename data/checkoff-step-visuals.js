@@ -56,6 +56,25 @@
     'gtube:between': ['flush', 'gtube', 2, 7], 'gtube:flush-after': ['flush', 'gtube', 2], 'gtube:feed-restart': ['time', 'gtube', 1],
     'gtube:position-after': ['bed'], 'gtube:record': ['doc'], 'gtube:viva-1': ['viva'], 'gtube:viva-2': ['viva']
   };
+  // Decision questions: 'question id': ['diagram', [parts the scenario names, lit before you answer], [parts in the right answer, lit after Check]].
+  // Before answering only scenario parts light up, so the drawing never gives the answer away.
+  const Q = {
+    'ivpush:rate': ['lock', [6], [6]], 'ivpush:resistance': ['lock', [5, 1], [3, 1]], 'ivpush:flush': ['lock', [2, 5], [5, 2]],
+    'ivpush:prepare': ['lock', [6], [6, 5]], 'ivpush:chart': ['lock', [1], [1]], 'ivpush:sequence': ['lock', [4, 5, 6], [7, 4, 5, 3, 6]],
+    'ivpb:compatibility': ['piggyback', [1, 6], [6, 5]], 'ivpb:not-running': ['piggyback', [1, 3], [4, 1, 2]], 'ivpb:rate': ['piggyback', [7], [7]],
+    'ivpb:setup': ['piggyback', [7], [1, 2, 3, 7]], 'ivpb:residual': ['piggyback', [1, 7], [7]], 'ivpb:sequence': ['piggyback', [1], [1, 3, 6, 2, 7]],
+    'blood:mismatch': ['blood', [2], [2]], 'blood:observe': ['blood', [2, 7], [7]], 'blood:meds': ['blood', [6], [6]],
+    'blood:bedside': ['blood', [2], [2]], 'blood:new-symptom': ['blood', [2, 7], [5, 8]], 'blood:sequence': ['blood', [2], [3, 2, 7]],
+    'reaction:stop-first': ['blood', [2], [5, 8]], 'reaction:flush': ['reaction', [3], [3]], 'reaction:restart': ['reaction', [3], [3]],
+    'reaction:investigation': ['reaction', [], [3, 4, 5]], 'reaction:handover': ['reaction', [], [1, 2]], 'reaction:sequence': ['reaction', [4], [4, 3]],
+    'trach-suction:depth': ['trach', [1], [1, 6]], 'trach-suction:desaturates': ['suction', [5], [7]], 'trach-suction:saline': ['suction', [6], [6]],
+    'trach-suction:technique': ['suction', [5], [5, 7, 4]], 'trach-suction:pressure': ['suction', [1], [1]], 'trach-suction:sequence': ['suction', [5], [5, 4, 7]],
+    'trach-care:disposable': ['trach', [6], [6]], 'trach-care:ties': ['trach', [8], [2, 8]], 'trach-care:solution': ['trach', [6], [6]],
+    'trach-care:assessment': ['trach', [], [6, 8, 3]], 'trach-care:distress': ['trach', [6], [6]], 'trach-care:sequence': ['trach', [6], [6, 3, 2, 8]],
+    'gtube:placement': ['gtube', [4, 5], [4, 6]], 'gtube:crush': ['gtube', [7], [2, 7]], 'gtube:separate': ['gtube', [2], [2, 7]],
+    'gtube:water': ['gtube', [7], [7, 2]], 'gtube:feed': ['gtube', [1], [1]], 'gtube:sequence': ['gtube', [2, 7], [2, 7, 1]]
+  };
+  root.CHECKOFF_QUESTION_VISUALS = Q;
   root.CHECKOFF_STEP_VISUALS = V;
-  if (typeof module !== 'undefined') module.exports = V;
+  if (typeof module !== 'undefined') module.exports = Object.assign({}, V, { QUESTIONS: Q });
 })(typeof window !== 'undefined' ? window : globalThis);

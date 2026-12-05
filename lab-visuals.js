@@ -90,6 +90,13 @@
     const fig = e.diagram && EQ().diagrams[e.diagram] ? '<figure class="lv-fig' + (small ? ' lv-fig-small' : '') + '">' + drawing(e.diagram, e.parts) + '<figcaption>' + e.parts.map(n => '<span class="lv-part"><b class="lv-n">' + n + '</b>' + esc(partName(e.diagram, n)) + '</span>').join('') + '</figcaption></figure>' : '';
     return '<div class="lv-step">' + tile + fig + '</div>';
   }
-  root.LabVisuals = { ICONS, entry, guess, iconSVG, label, chip, stepChip, chipForText, drawing, partName, stepVisual, keyOf };
+  // Drawing for a decision question: scenario parts before Check, answer parts after (data/checkoff-step-visuals.js).
+  function questionVisual(q, checked) {
+    const e = (root.CHECKOFF_QUESTION_VISUALS || {})[q.id]; if (!e || !EQ().diagrams[e[0]]) return '';
+    const parts = checked ? e[2] : e[1], d = EQ().diagrams[e[0]];
+    const cap = parts.length ? '<span class="lv-cap-head">' + (checked ? 'In the right answer:' : 'In this scenario:') + '</span>' + parts.map(n => '<span class="lv-part"><b class="lv-n">' + n + '</b>' + esc(partName(e[0], n)) + '</span>').join('') : '<span class="sp-dim">' + esc(d.title) + '</span>';
+    return '<figure class="lv-fig lv-q-fig' + (checked ? ' lv-q-answer' : '') + '">' + drawing(e[0], parts) + '<figcaption>' + cap + '</figcaption></figure>';
+  }
+  root.LabVisuals = { questionVisual, ICONS, entry, guess, iconSVG, label, chip, stepChip, chipForText, drawing, partName, stepVisual, keyOf };
   if (typeof module !== 'undefined') module.exports = root.LabVisuals;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -77,5 +77,11 @@ core.flowReveal(uiState,true);ui.route('practice-rehearse-'+st.id);assert(html.i
 core.flowReveal(uiState,false);core.flowRate(uiState,'independent');assert.equal(core.flowCurrent(uiState).rating,'prompted','a hinted answer is scored as prompted');ui.route('practice-rehearse-'+st.id);assert(html.includes(esc(firstStep.action)));
 // An unstarted weak route must not silently open a normal flow.
 ui.route('practice-weak');assert.equal(title,'No procedure-step review is active');
+// Test all steps: one next-step run straight through every step of the selected check-offs; it survives a reload.
+uiState.selected=['gtube','blood','reaction'];uiState.flow=null;assert(ui.route('practice-steps-all'));assert.equal(uiState.flow.mode,'all');
+assert.equal(uiState.flow.items.length,D.stations.filter(x=>uiState.selected.includes(x.id)).reduce((t,x)=>t+x.steps.length,0),'every selected step, once');
+assert.equal(title,'What comes next?');assert.equal((html.match(/data-performance="flow-pick"/g)||[]).length,4);
+assert.equal(core.restore(clone(uiState)).flow.mode,'all','an unfinished test-all run resumes after reload');
+uiState.flow.complete=true;ui.route('practice-steps-all');assert(/Test all steps again/.test(html));
 const page=fs.readFileSync(path.join(root,'Lab Check-offs.html'),'utf8');assert(page.indexOf('nrs114-checkoff-details.js')>page.indexOf('data/nrs114-skills.js'));assert(page.indexOf('lab-performance.js')<page.indexOf('src="lab-practice.js'));
 console.log('PASS: all 123 numbered rows + 14 header/goal notes mapped; 154 detailed checkpoints; compound actions; unchanged 42 questions; legacy progress; recall/hints/resume; whole-procedure review; cumulative weak steps; hidden-answer UI in all seven stations.');

@@ -22,16 +22,16 @@
   const partsTest = window.LabParts.create({ data: D, wrap, esc, link, app, render });
   // One card and one page per check-off on the syllabus. IV push + piggyback and trach suctioning + care are
   // each one check-off with two parts; every part keeps its own steps in its own printed order.
-  const groupOf = id => D.groups.find(g => g.stations.includes(id));
+  const groupOf = id => D.checkoffs.find(g => g.stations.includes(id));
   const partsOf = g => g.stations.map(id => core.stations[id]);
   let scrollPart = '';
   function home() {
     const open = core.bank(state, selected(), false).length, all = core.bank(state, selected(), true).length;
     const active = state.session && !state.session.complete;
-    wrap('Practice your check-offs', '<p class="lead">Learn every required checklist item, then practise by tapping: pick the next step, or put the whole procedure in order. Five check-offs, one card each. IV push + piggyback and trach suctioning + care are each one check-off with two parts; each part keeps its own steps, exactly as your sheet prints them.</p>' +
+    wrap('Practice your check-offs', '<p class="lead">Learn every required checklist item, then practise by tapping: pick the next step, or put the whole procedure in order. Four cards: IV push + piggyback, blood transfusion + reaction, trach suctioning + care, and G-tube medications. Each two-part card keeps each part’s own steps, exactly as your sheet prints them.</p>' +
       '<p class="sp-note">Practice scores and self-ratings are separate from your instructor’s test-off record. Safety checkpoints are study priorities; faculty determines the grading rubric.</p>' +
       (active ? '<section class="sp-panel"><h2>Continue your round</h2><p>' + core.score(state).checked + ' of ' + core.score(state).total + ' questions checked. Your answers and position are saved.</p>' + link('Resume round', '#practice-test') + '</section>' : '') +
-      '<section class="sp-panel"><h2>Choose your check-offs</h2><p class="sp-dim">Select check-offs for a mixed round or for reviewing misses. You can study or rehearse any of them.</p><div class="sp-row">' + button('Select all', 'select-all') + button('Clear selection', 'select-none') + link('Test all equipment parts', '#practice-parts-all') + '</div><div class="sp-grid" style="margin-top:12px">' + D.groups.map(g => {
+      '<section class="sp-panel"><h2>Choose your check-offs</h2><p class="sp-dim">Select check-offs for a mixed round or for reviewing misses. You can study or rehearse any of them.</p><div class="sp-row">' + button('Select all', 'select-all') + button('Clear selection', 'select-none') + link('Test all equipment parts', '#practice-parts-all') + '</div><div class="sp-grid" style="margin-top:12px">' + D.checkoffs.map(g => {
         const parts = partsOf(g), ids = g.stations, sum = f => parts.reduce((t, st) => t + f(st), 0);
         const total = sum(st => st.steps.length), n = core.bank(state, ids, false).length, weakSteps = core.stepBank(state, ids, false).length;
         const rated = sum(st => st.steps.filter(step => state.rehearsal[step.id] && state.rehearsal[step.id].rating).length);
@@ -79,7 +79,7 @@
     const parts = partsOf(g);
     if (parts.length === 1) { wrap(parts[0].title, partHTML(parts[0], '', false), true); return; }
     const n = parts.length;
-    wrap(g.title, '<section class="sp-panel"><p class="sp-pill">Week ' + g.week + ' · one check-off · ' + n + ' parts</p><p>Your syllabus lists this as one check-off. Both parts are here on one page; each keeps its own steps in its own printed order, and no steps are merged.</p>' + (g.note ? '<p class="sp-note">' + esc(g.note) + '</p>' : '') +
+    wrap(g.title, '<section class="sp-panel"><p class="sp-pill">Week ' + g.week + ' · one check-off · ' + n + ' parts</p><p>' + esc(g.intro || 'Your syllabus lists this as one check-off. Both parts are here on one page; each keeps its own steps in its own printed order, and no steps are merged.') + '</p>' + (g.note ? '<p class="sp-note">' + esc(g.note) + '</p>' : '') +
       '<ol class="sp-part-list">' + parts.map((st, i) => '<li><button type="button" class="sp-button" data-action="jump-part" data-id="' + st.id + '">Part ' + (i + 1) + ': ' + esc(st.title) + ' · ' + st.steps.length + ' steps</button></li>').join('') + '</ol><div class="sp-row sp-no-print">' + button('Quiz the whole check-off', 'quiz-station', 'data-id="' + g.stations.join(',') + '"') + '</div></section>' +
       videosHTML(parts) + equipmentHTML(parts) + parts.map((st, i) => partHTML(st, 'Part ' + (i + 1) + ' of ' + n, true)).join(''), true);
   }
@@ -107,14 +107,14 @@
     if (!isPractice) { const target = document.getElementById(hash); if (target) target.scrollIntoView(); return; }
     if (performance.route(hash) || partsTest.route(hash)) {}
     else if (hash === 'practice-test') quiz();
-    else if (D.groups.some(g => g.id === hash.slice(9))) guide(D.groups.find(g => g.id === hash.slice(9)));
+    else if (D.checkoffs.some(g => g.id === hash.slice(9))) guide(D.checkoffs.find(g => g.id === hash.slice(9)));
     else if (core.stations[hash.slice(9)]) { const g = groupOf(hash.slice(9)); if (g.stations.length > 1 && g.stations[0] !== hash.slice(9)) scrollPart = hash.slice(9); guide(g); }
     else home();
     if (focus) { app.querySelector('h1').focus({ preventScroll: true }); app.scrollIntoView({ block: 'start' }); }
     if (scrollPart) { const el = document.getElementById('sp-part-' + scrollPart); scrollPart = ''; if (el) el.scrollIntoView({ block: 'start' }); }
   }
   app.addEventListener('change', e => {
-    if (e.target.matches('[data-group]')) { const id = e.target.dataset.group, ids = D.groups.find(g => g.id === id).stations; state.selected = state.selected.filter(x => !ids.includes(x)).concat(e.target.checked ? ids : []); save(); home(); const el = app.querySelector('[data-group="' + id + '"]'); if (el) el.focus({ preventScroll: true }); }
+    if (e.target.matches('[data-group]')) { const id = e.target.dataset.group, ids = D.checkoffs.find(g => g.id === id).stations; state.selected = state.selected.filter(x => !ids.includes(x)).concat(e.target.checked ? ids : []); save(); home(); const el = app.querySelector('[data-group="' + id + '"]'); if (el) el.focus({ preventScroll: true }); }
     else if (e.target.id === 'sp-include-resolved') { includeResolved = e.target.checked; home(); document.getElementById('sp-include-resolved').focus({ preventScroll: true }); }
     else if (e.target.name === 'sp-answer') { core.pick(state, e.target.value); save(); const b = document.getElementById('sp-check'); if (b) b.disabled = !core.current(state).answer.length; }
   });

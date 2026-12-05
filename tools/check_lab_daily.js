@@ -58,4 +58,10 @@ const page = read('Lab Check-offs.html');
 assert(/href="#daily" data-view="daily"/.test(page) && /id="lab-daily"/.test(page), 'Daily run tab and view');
 assert(page.indexOf('lab-daily.js?v=') < page.indexOf('lab-practice.js?v='), 'daily view loads before the page router');
 assert(/clin-/.test(read('nav.js').match(/SYNC = (\/.*\/)/)[1]), 'clin-lab-daily-v1 travels with the progress file');
+// Blood transfusion and the reaction run as one skill with two parts; every step kept, in order.
+const T = C.together(JSON.parse(JSON.stringify(ctx.window.LAB_SKILLS))), tb = T.find(x => x.id === 'blood'), raw = id => skills.find(x => x.id === id);
+assert(!T.some(x => x.id === 'reaction') && T.length === skills.length - 1, 'reaction is folded into blood');
+assert.deepEqual(tb.parts.map(p => p.h), ['Giving the blood', 'If a reaction starts']);
+assert.deepEqual(tb.parts.flatMap(p => p.steps), raw('blood').parts.flatMap(p => p.steps).concat(raw('reaction').parts.flatMap(p => p.steps)), 'no steps merged or lost');
+assert(!C.CHECKOFFS.includes('reaction'));
 console.log(`✓ Lab daily run: ${B.length} skills, ${total} steps in ${B.reduce((a, s) => a + s.chunks.length, 0)} ordering sets; budgets fit ${C.TARGETS.join('/')} min`);

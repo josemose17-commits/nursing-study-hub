@@ -8,7 +8,7 @@
   var CHUNK = 6, TARGETS = [20, 30, 45, 60, 75, 90], IDLE_CAP = 120000;
   // The NRS 114 test-offs (manual skill ids), and the must-do basics they depend on. Other manual skills stay
   // available but are left out of the daily run unless the student adds them.
-  var CHECKOFFS = ['ivpush', 'blood', 'reaction', 'trach', 'gtube'], BASICS = ['hand', 'sglove', 'ivprime', 'ivrate'];
+  var CHECKOFFS = ['ivpush', 'blood', 'trach', 'gtube'], BASICS = ['hand', 'sglove', 'ivprime', 'ivrate'];
   function kind(id) { return CHECKOFFS.indexOf(id) >= 0 ? 'checkoff' : BASICS.indexOf(id) >= 0 ? 'basic' : 'other'; }
   function defaultOrder(skills) {
     var ids = skills.map(function (s) { return s.id; }), rank = function (id) { return kind(id) === 'basic' ? 0 : kind(id) === 'checkoff' ? 1 : 2; };
@@ -16,6 +16,13 @@
   }
   function checkoffsOnly(s) { s.skip = {}; s.order.forEach(function (id) { if (kind(id) === 'other') s.skip[id] = true; }); return true; } // a gap longer than 2 minutes counts as a break, not practice
 
+  // Skills practised together: the transfusion reaction becomes part 2 of blood transfusion, steps unchanged.
+  function together(skills) {
+    var blood = skills.filter(function (s) { return s.id === 'blood'; })[0], reaction = skills.filter(function (s) { return s.id === 'reaction'; })[0];
+    if (!blood || !reaction) return skills;
+    var merged = Object.assign({}, blood, { title: 'Blood transfusion and reaction', parts: blood.parts.map(function (p) { return Object.assign({}, p, { h: 'Giving the blood' }); }).concat(reaction.parts.map(function (p) { return Object.assign({}, p, { h: 'If a reaction starts' }); })) });
+    return skills.filter(function (s) { return s.id !== 'reaction'; }).map(function (s) { return s.id === 'blood' ? merged : s; });
+  }
   // Skills → ordering chunks of up to CHUNK consecutive steps (long parts are split evenly).
   function build(skills) {
     return skills.map(function (s) {
@@ -152,6 +159,6 @@
     return Object.keys(s.stepMiss).filter(function (k) { return lookup[k]; }).sort(function (a, b) { return s.stepMiss[b] - s.stepMiss[a]; }).slice(0, n || 10)
       .map(function (k) { return Object.assign({ misses: s.stepMiss[k] }, lookup[k]); });
   }
-  return { CHUNK: CHUNK, TARGETS: TARGETS, build: build, today: today, fresh: fresh, restore: restore, active: active, budgets: budgets, move: move,
+  return { CHUNK: CHUNK, TARGETS: TARGETS, build: build, together: together, today: today, fresh: fresh, restore: restore, active: active, budgets: budgets, move: move,
     weakestFirst: weakestFirst, kind: kind, checkoffsOnly: checkoffsOnly, defaultOrder: defaultOrder, CHECKOFFS: CHECKOFFS, BASICS: BASICS, start: start, tick: tick, resume: resume, current: current, pick: pick, advance: advance, skip: skip, pace: pace, streak: streak, toughSteps: toughSteps };
 });

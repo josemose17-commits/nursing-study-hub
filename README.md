@@ -211,3 +211,9 @@ Progress is stored in the browser's localStorage, so it stays on the device and 
 
 - Lab Check-offs → Practice skills now opens with **Your weak steps**: every check-off step you picked wrong or needed a hint for and have not gotten right since, grouped by check-off, across all check-offs. Buttons practise all of them or one check-off's at a time; getting one right moves it to fixed (you can include fixed ones again).
 - The end of **Test all steps** (and of any next-step round) lists the steps you missed in that round with **Redo the ones I just missed**, which practises exactly those steps in procedure order.
+
+## Check-offs: full breakdown for every step (December 6, 2026)
+
+- After every answer in Lab Check-offs (Next step, Test all steps, weak-step practice), the correct step is broken down: **What it is**, **What it’s for**, **Exactly how** (numbered actions), **Why it comes now** (with the step before and after), **If you skip it or get it wrong**, **Common mistakes**, what to say, and the checklist clarification.
+- **Why not the other choices**: each wrong option says why it is not next (already done N steps back, or what must happen first and how many steps later it belongs), plus what it is and what it is for.
+- The same breakdown is in each check-off’s step guide. Content lives in `data/checkoff-why/<check-off>.js` (154 steps); `tools/check_checkoff_why.js` requires every field for every step.

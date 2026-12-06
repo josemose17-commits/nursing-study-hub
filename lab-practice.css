@@ -141,6 +141,11 @@
 .lp-pill-must { color: #f0b43c; border-color: rgba(240,180,60,.5); }
 .lp-where { font-size: 13px; font-weight: 600; opacity: .85; margin: 4px 0; }
 .lp-why-not { margin-top: 16px; }
+.lp-breakdown { margin-top: 8px; }
+.lp-bd h3 { font-size: 15px; margin: 14px 0 4px; }
+.lp-bd p { margin: 4px 0; }
+.lp-breakdown ol, .lp-breakdown ul { padding-left: 22px; margin: 4px 0; }
+.lp-breakdown li { margin: 3px 0; }
 .lp-opt { border: 1px solid var(--sp-line); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
 .lp-opt p { margin: 5px 0; }
 .lp-opt-picked { border-color: #e2685b; }

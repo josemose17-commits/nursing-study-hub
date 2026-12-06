@@ -87,6 +87,23 @@ const step = D.stations[0].steps[0]; core.rehearse(s, step.id, 'My recall', 'pro
 const restored = core.restore(clone(s)); assert.equal(restored.rehearsal[step.id].note, 'My recall'); assert.equal(restored.rehearsal[step.id].rating, 'prompted'); assert(!('d' in restored));
 assert(!core.rehearse(s, 'unknown', '', 'independent'));
 // Existing date/step storage remains compatible: all 28 IDs, parts and positions retained.
+// Your weak steps: a Test all round's misses land in the weak bank, "Redo the ones I just missed" practises exactly
+// those in procedure order, and getting one right moves it to fixed.
+{
+  const s = core.fresh(), ids = D.stations.flatMap(st => st.steps.map(x => x.id));
+  core.startFlow(s, all, false); s.flow.mode = 'all';
+  const miss = new Set([ids[5], ids[1], ids[60]]);
+  for (let i = 0; i < ids.length; i++) { const it = core.flowCurrent(s); core.flowReveal(s, false); core.flowRate(s, miss.has(it.sid) ? 'missed' : 'independent'); core.flowNext(s); }
+  assert(s.flow.complete); assert.deepEqual(core.stepBank(s, all, false).sort(), [...miss].sort(), 'misses are the open weak steps');
+  assert(core.startFlowSteps(s, [ids[60], ids[5], ids[1], 'nope']) && s.flow.mode === 'weak');
+  assert.deepEqual(s.flow.items.map(i => i.sid), [ids[1], ids[5], ids[60]], 'redo keeps procedure order and drops unknown ids');
+  core.flowReveal(s, false); core.flowRate(s, 'independent');
+  assert.equal(core.stepBank(s, all, false).length, 2); assert.equal(core.stepBank(s, all, true).length, 3, 'a fixed step stays in the bank as fixed');
+  assert(!core.startFlowSteps(s, []), 'nothing to redo');
+  const perf = fs.readFileSync(path.join(root, 'lab-performance.js'), 'utf8'), prac = fs.readFileSync(path.join(root, 'lab-practice.js'), 'utf8');
+  assert(/function weakHTML\(\)/.test(perf) && /performance\.weakHTML\(\) \+\n\s*'<section class="sp-panel"><h2>Choose your check-offs/.test(prac), 'the weak-steps section sits above the check-off cards');
+  assert(/'weak-these'/.test(perf) && /Missed this round/.test(perf), 'the end of a round lists its misses and redoes them');
+}
 function oldShape(text) { const ctx = { window: {} }; vm.runInNewContext(text, ctx); return JSON.stringify(ctx.window.LAB_SKILLS.map(k => [k.id, k.parts.map(p => p.steps.length)])); }
 const original = cp.execFileSync('git', ['show', '02799de:data/labskills.js'], { cwd: root, encoding: 'utf8' });
 assert.equal(oldShape(fs.readFileSync(path.join(root, 'data/labskills.js'), 'utf8')), oldShape(original));

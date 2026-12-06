@@ -118,6 +118,13 @@
       if (!ids.length) return false;
       s.flow = { mode: weak ? 'weak' : 'flow', station: detailed[ids[0]].station, index: 0, complete: false, items: ids.map(sid => ({ sid, note: '', hint: false, revealed: false, rating: '', missRecorded: false })) }; return true;
     }
+    // Practice exactly these steps, in procedure order (the steps missed in the round just finished).
+    function startFlowSteps(s, ids) {
+      const want = new Set((Array.isArray(ids) ? ids : []).filter(id => detailed[id]));
+      const list = data.stations.flatMap(st => st.steps.map(x => x.id)).filter(id => want.has(id));
+      if (!list.length) return false;
+      s.flow = { mode: 'weak', station: detailed[list[0]].station, index: 0, complete: false, items: list.map(sid => ({ sid, note: '', hint: false, revealed: false, rating: '', missRecorded: false })) }; return true;
+    }
     function flowCurrent(s) { return s.flow && !s.flow.complete ? s.flow.items[s.flow.index] : null; }
     function flowNote(s,note) { const i = flowCurrent(s); if (!i) return false; i.note = String(note || '').slice(0,1600); return true; }
     function flowReveal(s,hint) { const i = flowCurrent(s); if (!i) return false; if (hint) i.hint = true; else i.revealed = true; return true; }
@@ -147,7 +154,7 @@
       const r = s.run; if (!r || r.stage !== 'review' || !stations[r.station].steps.every(step => validRating(step.id,r.ratings[step.id]))) return false;
       r.stage = 'complete'; s.runHistory.push({ station: r.station, at: at || new Date().toISOString(), total: stations[r.station].steps.length, counts: ratingCounts(Object.values(r.ratings)) }); s.runHistory = s.runHistory.slice(-30); return true;
     }
-    return { fresh, restore, start, bank, current, pick, move, submit, next, score, rehearse, questions, stations, steps: detailed, stepBank, startFlow, flowCurrent, flowNote, flowReveal, flowRate, flowNext, flowPrevious, startRun, runNote, runReview, runRate, runFinish, ratingCounts };
+    return { fresh, restore, start, bank, current, pick, move, submit, next, score, rehearse, questions, stations, steps: detailed, stepBank, startFlow, startFlowSteps, flowCurrent, flowNote, flowReveal, flowRate, flowNext, flowPrevious, startRun, runNote, runReview, runRate, runFinish, ratingCounts };
   }
   return { create };
 });

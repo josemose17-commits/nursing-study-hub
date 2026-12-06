@@ -75,14 +75,30 @@
     function storeProgress(p) { const { chunk, count, order, ...keep } = p; core.runNote(S, JSON.stringify(keep)); }
     let flashWrong = null;
     function homeHTML() {
-      const open = core.stepBank(S,S.selected,false).length, all = core.stepBank(S,S.selected,true).length;
       const flow = S.flow && !S.flow.complete, run = S.run && S.run.stage !== 'complete';
       const prior = (D.legacySteps || []).filter(s => S.rehearsal[s.id] && S.rehearsal[s.id].rating).length;
       return '<section class="sp-panel lp-main"><h2>Know the whole procedure from memory</h2><p>Every one of the <b>' + D.coverage.numberedRows + ' numbered rows</b> in the required check-offs is represented, plus ' + D.coverage.headerNotes + ' printed header/goal/objective notes. Related rows are combined where they describe the same action; compound tasks are explained fully.</p><p>Choose <b>Next step</b> to pick what comes next from four choices, then <b>Whole procedure</b> to put every step of the skill in order. Just tap: nothing to say, write or rate. Each step is scored from your taps, and the ones you miss go to your weak-step list.</p><p class="sp-dim">The guides use one practical sequence; your instructor may accept another safe order. Faculty sets the evaluation requirements.</p>' +
         (flow || run ? '<div class="sp-row">' + (flow ? link(S.flow.mode === 'all' ? 'Resume test all steps' : 'Resume next-step practice',S.flow.mode === 'weak' ? '#practice-weak' : S.flow.mode === 'all' ? '#practice-steps-all' : '#practice-rehearse-' + S.flow.station) : '') + (run ? link('Resume whole procedure: ' + core.stations[S.run.station].title,'#practice-full-' + S.run.station) : '') + '</div>' : '') +
-        '<h3>Redo weak procedure steps from every rehearsal</h3><p>' + open + ' open weak steps · ' + (all-open) + ' previously corrected, in selected stations.</p><label class="sp-row"><input type="checkbox" id="lp-include-corrected"' + (includeCorrected ? ' checked' : '') + '> Include previously corrected procedure steps</label><p>' + B('Practice selected weak steps','weak','',!(includeCorrected ? all : open)) + '</p><p class="sp-dim">Prompted, missed, and unsafe-sequence ratings stay in this cumulative bank. Independent recall corrects an item without deleting it. A “not in this scenario” rating does not clear an older miss.</p>' +
         (prior ? '<details><summary>Your earlier summary ratings are preserved (' + prior + ')</summary><p>These belong to the shorter guides and are kept separately. The expanded checkpoints start unrated so an earlier broad rating does not claim you remembered every newly detailed action.</p><ul>' + D.legacySteps.filter(s => S.rehearsal[s.id] && S.rehearsal[s.id].rating).map(s => '<li><b>' + esc(s.title) + ':</b> ' + esc(S.rehearsal[s.id].rating) + (S.rehearsal[s.id].note ? ' · ' + esc(S.rehearsal[s.id].note) : '') + '</li>').join('') + '</ul></details>' : '') +
         (S.runHistory.length ? '<details><summary>Completed whole-procedure runs (' + S.runHistory.length + ')</summary><ul>' + S.runHistory.slice(-10).reverse().map(h => '<li>' + esc(core.stations[h.station].title) + ': ' + h.counts.independent + '/' + h.total + ' independently recalled; ' + (h.counts.prompted+h.counts.missed+h.counts.sequence) + ' need practice; ' + h.counts['not-applicable'] + ' not in the scenario.</li>').join('') + '</ul><p class="sp-dim">The latest 30 complete self-reviews are kept. These are self-reports, not faculty passes.</p></details>' : '') + '</section>';
+    }
+    // Your weak steps: every check-off step you picked wrong (or needed a hint for) and have not gotten right since,
+    // across all check-offs, grouped by check-off, with one-tap practice. Shown near the top of practice home.
+    const allIds = () => Object.keys(core.stations);
+    function stepList(ids) {
+      const by = {}; ids.forEach(id => { const st = core.steps[id].station; (by[st] = by[st] || []).push(id); });
+      return allIds().filter(st => by[st]).map(st => {
+        const station = core.stations[st], list = by[st].sort((x, y) => station.steps.findIndex(z => z.id === x) - station.steps.findIndex(z => z.id === y));
+        return { st, station, list, html: '<ul class="lp-weak-list">' + list.map(id => { const step = core.steps[id], m = S.stepMisses[id];
+          return '<li><b>Step ' + (station.steps.findIndex(z => z.id === id) + 1) + ': ' + esc(step.title) + '</b>' + (m && m.count > 1 ? ' <span class="sp-dim">· missed ' + m.count + '×</span>' : '') + '<br><span class="sp-dim">' + esc(firstSentence(step.action)) + '</span></li>'; }).join('') + '</ul>' };
+      });
+    }
+    function weakHTML() {
+      const open = core.stepBank(S, allIds(), false), fixed = core.stepBank(S, allIds(), true).length - open.length;
+      const resume = S.flow && S.flow.mode === 'weak' && !S.flow.complete ? link('Resume weak-step practice', '#practice-weak') : '';
+      if (!open.length) return '<section class="sp-panel lp-weak" id="practice-weak-steps"><h2>Your weak steps</h2><p>' + (fixed ? 'None open. You fixed ' + (fixed === 1 ? 'the 1 step' : 'all ' + fixed + ' steps') + ' you used to miss. ' : 'None yet. ') + 'Tap <b>Test all steps</b>: every step you get wrong lands here so you can redo just those.</p>' + (fixed ? '<div class="sp-row">' + B('Redo the ' + fixed + ' I fixed', 'weak-all', 'data-fixed="1"') + '</div>' : '') + '</section>';
+      return '<section class="sp-panel lp-weak" id="practice-weak-steps"><h2>Your weak steps · ' + open.length + '</h2><p>Steps you got wrong or needed a hint for, and have not gotten right since. Get one right and it moves to fixed' + (fixed ? ' (' + fixed + ' fixed so far)' : '') + '.</p><div class="sp-row">' + (resume || B(open.length === 1 ? 'Practice my 1 weak step' : 'Practice all ' + open.length + ' weak steps', 'weak-all')) + (fixed ? B('Include the ' + fixed + ' fixed', 'weak-all', 'data-fixed="1"') : '') + '</div>' +
+        stepList(open).map(g => '<h3>' + esc(g.station.title) + ' · ' + g.list.length + '</h3>' + g.html + '<div class="sp-row">' + B('Practice these ' + g.list.length, 'station-weak', 'data-station="' + g.st + '"') + '</div>').join('') + '</section>';
     }
     function guideSteps(st) {
       return '<p class="sp-note"><b>One practical flow, complete content.</b> You may group related checks or use another safe order. The checklist coverage below shows where each numbered row is represented. “Explain when asked” items are printed objectives rather than extra physical actions.</p><ol class="sp-steps">' + st.steps.map((step,i) => '<li id="lp-step-' + step.id + '">' + (i === 0 || st.steps[i-1].phase !== step.phase ? '<p class="lp-phase">' + esc(step.phase) + '</p>' : '') + '<h3>' + esc(step.title) + '</h3>' + VIS.stepVisual(step) + (step.safety ? '<span class="sp-pill">Safety checkpoint</span>' : '') + (step.viva ? '<span class="sp-pill">Printed goal / objective</span>' : '') + (step.added ? '<span class="sp-pill lp-pill-must">Must-do · not on your sheet</span>' : '') + '<p>' + esc(step.action) + '</p>' + (step.added ? '' : sheetHTML(step)) + (step.note ? '<p class="sp-note">' + esc(step.note) + '</p>' : '') + '<details><summary>Why, example words and checklist source</summary><p><b>Why:</b> ' + esc(step.why) + '</p>' + (step.say ? '<p><b>Say:</b> “' + esc(step.say) + '”</p>' : '') + '<p class="sp-dim">' + esc(sourceText(step)) + '</p></details></li>').join('') + '</ol>';
@@ -102,14 +118,17 @@
       }
       const f = S.flow;
       if (f.complete) {
-        const c = core.ratingCounts(f.items.map(i => i.rating));
-        wrap('Next-step practice complete','<section class="sp-panel"><h2>Compare your recall</h2>' + countsHTML(c) + '<p>These are your self-ratings. Repeat weak parts, then try the complete procedure without prompts.</p><div class="sp-row">' + (f.mode === 'flow' ? link('Try the whole procedure','#practice-full-' + f.station) + B('Start next-step practice again','flow-again','data-station="' + f.station + '"') : f.mode === 'all' ? B('Test all steps again','steps-all') : '') + link('Choose stations / all weak steps','#practice') + '</div></section>',true); return;
+        const missed = f.items.filter(i => ['prompted', 'missed', 'sequence'].includes(i.rating)).map(i => i.sid), open = core.stepBank(S, allIds(), false).length;
+        const again = f.mode === 'flow' ? link('Try the whole procedure','#practice-full-' + f.station) + B('Next step again','flow-again','data-station="' + f.station + '"') : f.mode === 'all' ? B('Test all steps again','steps-all') : '';
+        wrap(f.mode === 'weak' ? 'Weak-step practice done' : 'Round done','<section class="sp-panel"><h2>' + (f.items.length - missed.length) + ' of ' + f.items.length + ' right</h2>' +
+          (missed.length ? '<p>Steps you missed or needed a hint for are saved to <b>Your weak steps</b>.</p><div class="sp-row">' + B(missed.length === 1 ? 'Redo the 1 I just missed' : 'Redo the ' + missed.length + ' I just missed','weak-these','data-ids="' + esc(missed.join('|')) + '"') + '</div><h3>Missed this round · ' + missed.length + '</h3>' + stepList(missed).map(g => '<p class="lp-phase">' + esc(g.station.title) + '</p>' + g.html).join('') : '<p>No misses this round.' + (f.mode === 'weak' ? ' Those steps move to fixed.' : '') + '</p>') +
+          '<div class="sp-row">' + (open ? B('All my weak steps · ' + open,'weak-all') : '') + again + link('Practice home','#practice') + '</div></section>',true); return;
       }
       const item = core.flowCurrent(S), step = core.steps[item.sid], station = core.stations[step.station];
       const previous = f.index ? core.steps[f.items[f.index-1].sid] : null;
       const fullIndex = station.steps.findIndex(s => s.id === step.id), anchor = fullIndex > 0 ? station.steps[fullIndex-1] : null;
       const weakContext = (anchor ? 'In this station’s practice flow, this checkpoint follows: ' + anchor.title + '.' : 'This is the beginning of this station’s practice flow.') + ' Pick the action that comes next. This queue skips other steps; it is not a complete bedside procedure.';
-      wrap('What comes next?','<section class="sp-panel"><p class="sp-dim">' + esc(station.title) + ' · ' + (f.index+1) + '/' + f.items.length + (f.mode === 'weak' ? ' selected weak steps' : ' checkpoints') + '</p><progress value="' + f.index + '" max="' + f.items.length + '" aria-label="Procedure recall position"></progress><p class="lp-phase">' + esc(step.phase) + '</p>' + (f.mode !== 'weak' && previous && previous.station === step.station ? '<div class="lp-done"><p class="sp-dim">You just finished:</p><p><b>' + esc(previous.title) + '</b></p>' + VIS.stepVisual(previous, { small: true }) + '<p>' + esc(previous.action) + '</p>' + sheetHTML(previous) + '</div><p><b>What do you do next?</b></p>' : '<p>' + esc(f.mode === 'weak' ? weakContext : 'You are at the very start of ' + station.title + ', before touching anything. What do you do first?') + '</p>') +
+      wrap('What comes next?','<section class="sp-panel"><p class="sp-dim">' + esc(station.title) + ' · ' + (f.index+1) + '/' + f.items.length + (f.mode === 'weak' ? ' weak steps' : ' checkpoints') + '</p><progress value="' + f.index + '" max="' + f.items.length + '" aria-label="Procedure recall position"></progress><p class="lp-phase">' + esc(step.phase) + '</p>' + (f.mode !== 'weak' && previous && previous.station === step.station ? '<div class="lp-done"><p class="sp-dim">You just finished:</p><p><b>' + esc(previous.title) + '</b></p>' + VIS.stepVisual(previous, { small: true }) + '<p>' + esc(previous.action) + '</p>' + sheetHTML(previous) + '</div><p><b>What do you do next?</b></p>' : '<p>' + esc(f.mode === 'weak' ? weakContext : 'You are at the very start of ' + station.title + ', before touching anything. What do you do first?') + '</p>') +
         (item.hint && !item.rating ? '<p class="sp-note"><b>Hint, why this step matters:</b> ' + esc(step.why) + '</p>' : '') +
         '<p class="sp-dim">' + (item.rating ? '' : 'Tap the action that comes next.') + '</p><div class="lp-choices">' + nextOptions(station, step).map(o => {
           const picked = item.note.indexOf('pick:') === 0 ? item.note.slice(5) : '', cls = item.rating ? (o.id === step.id ? ' lp-right' : o.id === picked ? ' lp-wrong' : '') : '';
@@ -160,6 +179,8 @@
       const b=e.target.closest('[data-performance]'); if (!b || b.disabled) return;
       const a=b.dataset.performance;
       if (a==='scroll') { const el=document.getElementById('lp-step-'+b.dataset.step); if(el){el.scrollIntoView({block:'start'});const h=el.querySelector('h3');h.tabIndex=-1;h.focus({preventScroll:true});} return; }
+      if (a==='weak-all') { if(core.startFlow(S,allIds(),true,!!b.dataset.fixed)){save();navigate('#practice-weak');} return; }
+      if (a==='weak-these') { if(core.startFlowSteps(S,String(b.dataset.ids||'').split('|'))){save();navigate('#practice-weak');} return; }
       if (a==='weak' || a==='station-weak') { if(core.startFlow(S,a==='station-weak'?[b.dataset.station]:S.selected,true,a==='weak'&&includeCorrected)){save();navigate('#practice-weak');} return; }
       if (a==='steps-all') { if (S.flow && S.flow.mode === 'all' && !S.flow.complete && b.dataset.resume) { navigate('#practice-steps-all'); return; } if (startAll()) { save(); navigate('#practice-steps-all'); } return; }
       if (a==='flow-again') { core.startFlow(S,[b.dataset.station],false);save();navigate('#practice-rehearse-'+b.dataset.station);return; }
@@ -199,6 +220,6 @@
       const focus = a==='flow-reveal' ? app.querySelector('.sp-reveal h2') : a==='flow-rate' ? app.querySelector('[data-rating="'+core.flowCurrent(S).rating+'"]') : app.querySelector('h1');
       if(focus){focus.tabIndex=-1;focus.focus({preventScroll:a==='flow-rate'});}
     });
-    return { homeHTML, guideSteps, coverageHTML, route, pictureGuide };
+    return { homeHTML, weakHTML, guideSteps, coverageHTML, route, pictureGuide };
   }
 })(window);

@@ -35,11 +35,32 @@
       const pos = 'Step ' + (k + 1) + ' of ' + n + (o.phase !== step.phase ? ' · ' + o.phase + ' phase' : '');
       return k < i ? pos + ' · already done ' + (i - k === 1 ? 'just before' : (i - k) + ' steps before') + ' this one' : pos + ' · comes ' + (k - i === 1 ? 'right after' : (k - i) + ' steps after') + ' this one';
     }
+    // Full breakdown per checkpoint (data/checkoff-why/*.js): what it is, what it's for, how, why now, if skipped,
+    // common mistakes; and for every wrong choice, what it is and why it is not the next step.
+    const WHY = root.CHECKOFF_WHY || {};
+    const sec = (h, body) => '<section class="lp-bd"><h3>' + h + '</h3>' + body + '</section>';
+    const list = (tag, items) => '<' + tag + '>' + items.map(x => '<li>' + esc(x) + '</li>').join('') + '</' + tag + '>';
+    const isViva = step => step.phase === 'Explain when asked';
+    function breakdownHTML(station, step) {
+      const b = WHY[step.id]; if (!b) return explain(step);
+      const i = station.steps.findIndex(x => x.id === step.id), prev = station.steps[i - 1], next = station.steps[i + 1];
+      return '<div class="lp-breakdown">' + sec('What it is', '<p>' + esc(b.what) + '</p>') + sec('What it’s for', '<p>' + esc(b.purpose) + '</p>') + sec('Exactly how', list('ol', b.how)) +
+        sec(isViva(step) ? 'When you do it' : 'Why it comes now', '<p>' + esc(b.now) + '</p>' + (isViva(step) ? '' : '<p class="lp-where">' + (prev ? 'Comes after: ' + esc(prev.title) : 'This is the first step') + ' · ' + (next && !isViva(next) ? 'Next: ' + esc(next.title) : 'Last hands-on step') + '</p>')) +
+        sec('If you skip it or get it wrong', '<p>' + esc(b.skip) + '</p>') + (b.traps && b.traps.length ? sec('Common mistakes', list('ul', b.traps)) : '') +
+        (step.say ? sec('What to say', '<p class="lp-say">“' + esc(step.say) + '”</p>') : '') + (step.note ? sec('Checklist clarification', '<p class="sp-note">' + esc(step.note) + '</p>') : '') +
+        '<p><b>Bottom line:</b> ' + esc(step.why) + '</p><p class="sp-dim">' + esc(sourceText(step)) + '</p></div>';
+    }
+    function whyNot(station, step, o) {
+      const b = WHY[o.id], i = station.steps.findIndex(x => x.id === step.id), k = station.steps.findIndex(x => x.id === o.id), prev = station.steps[i - 1];
+      if (isViva(o)) return b ? b.early : 'It is an explain-when-asked item, not a hands-on step.';
+      if (k < i) return 'Already done: this was step ' + (k + 1) + ', ' + (i - k === 1 ? 'the step just before' : (i - k) + ' steps back') + '. You are past it. ' + (prev ? 'The question is what comes right after “' + prev.title + '”.' : '');
+      return (b ? b.early + ' ' : '') + (k - i === 1 ? 'It is the step right after this one.' : 'It belongs ' + (k - i) + ' steps later, after “' + station.steps[k - 1].title + '”.');
+    }
     function optionsHTML(station, step, picked) {
       const others = nextOptions(station, step).filter(o => o.id !== step.id);
-      return '<div class="lp-why-not"><h3>The other options, and when they happen</h3>' + others.map(o =>
-        '<div class="lp-opt' + (o.id === picked ? ' lp-opt-picked' : '') + '"><p class="lp-opt-title"><b>' + esc(o.title) + '</b>' + (o.id === picked ? ' <span class="sp-pill lp-pill-you">Your pick</span>' : '') + '</p><p class="lp-where">' + esc(whereIs(station, o, step)) + '</p>' +
-        '<p>' + esc(o.action) + '</p>' + sheetHTML(o) + '<p class="sp-dim"><b>Why it matters:</b> ' + esc(o.why) + '</p></div>').join('') + '</div>';
+      return '<div class="lp-why-not"><h3>Why not the other choices</h3>' + others.map(o => { const b = WHY[o.id];
+        return '<div class="lp-opt' + (o.id === picked ? ' lp-opt-picked' : '') + '"><p class="lp-opt-title"><b>' + esc(o.title) + '</b>' + (o.id === picked ? ' <span class="sp-pill lp-pill-you">Your pick</span>' : '') + '</p><p class="lp-where">' + esc(whereIs(station, o, step)) + '</p>' +
+          '<p><b>Why not now:</b> ' + esc(whyNot(station, step, o)) + '</p>' + (b ? '<p><b>What it is:</b> ' + esc(b.what) + '</p><p><b>What it’s for:</b> ' + esc(b.purpose) + '</p>' : '<p>' + esc(o.action) + '</p>') + sheetHTML(o) + '<p class="sp-dim"><b>Why it matters:</b> ' + esc(o.why) + '</p></div>'; }).join('') + '</div>';
     }
     function sourceText(step) {
       return step.covers.length ? step.covers.map(id => { const r = rows[id]; return 'p. ' + r.page + ' · ' + r.location; }).join('; ') : 'Added to make the procedure safe/complete; not a separate printed checklist row';
@@ -101,7 +122,7 @@
         stepList(open).map(g => '<h3>' + esc(g.station.title) + ' · ' + g.list.length + '</h3>' + g.html + '<div class="sp-row">' + B('Practice these ' + g.list.length, 'station-weak', 'data-station="' + g.st + '"') + '</div>').join('') + '</section>';
     }
     function guideSteps(st) {
-      return '<p class="sp-note"><b>One practical flow, complete content.</b> You may group related checks or use another safe order. The checklist coverage below shows where each numbered row is represented. “Explain when asked” items are printed objectives rather than extra physical actions.</p><ol class="sp-steps">' + st.steps.map((step,i) => '<li id="lp-step-' + step.id + '">' + (i === 0 || st.steps[i-1].phase !== step.phase ? '<p class="lp-phase">' + esc(step.phase) + '</p>' : '') + '<h3>' + esc(step.title) + '</h3>' + VIS.stepVisual(step) + (step.safety ? '<span class="sp-pill">Safety checkpoint</span>' : '') + (step.viva ? '<span class="sp-pill">Printed goal / objective</span>' : '') + (step.added ? '<span class="sp-pill lp-pill-must">Must-do · not on your sheet</span>' : '') + '<p>' + esc(step.action) + '</p>' + (step.added ? '' : sheetHTML(step)) + (step.note ? '<p class="sp-note">' + esc(step.note) + '</p>' : '') + '<details><summary>Why, example words and checklist source</summary><p><b>Why:</b> ' + esc(step.why) + '</p>' + (step.say ? '<p><b>Say:</b> “' + esc(step.say) + '”</p>' : '') + '<p class="sp-dim">' + esc(sourceText(step)) + '</p></details></li>').join('') + '</ol>';
+      return '<p class="sp-note"><b>One practical flow, complete content.</b> You may group related checks or use another safe order. The checklist coverage below shows where each numbered row is represented. “Explain when asked” items are printed objectives rather than extra physical actions.</p><ol class="sp-steps">' + st.steps.map((step,i) => '<li id="lp-step-' + step.id + '">' + (i === 0 || st.steps[i-1].phase !== step.phase ? '<p class="lp-phase">' + esc(step.phase) + '</p>' : '') + '<h3>' + esc(step.title) + '</h3>' + VIS.stepVisual(step) + (step.safety ? '<span class="sp-pill">Safety checkpoint</span>' : '') + (step.viva ? '<span class="sp-pill">Printed goal / objective</span>' : '') + (step.added ? '<span class="sp-pill lp-pill-must">Must-do · not on your sheet</span>' : '') + '<p>' + esc(step.action) + '</p>' + (step.added ? '' : sheetHTML(step)) + (step.note ? '<p class="sp-note">' + esc(step.note) + '</p>' : '') + (WHY[step.id] ? '<details><summary>Full breakdown: what, what for, how, why now, if skipped</summary>' + breakdownHTML(st, step) + '</details>' : '<details><summary>Why, example words and checklist source</summary><p><b>Why:</b> ' + esc(step.why) + '</p>' + (step.say ? '<p><b>Say:</b> “' + esc(step.say) + '”</p>' : '') + '<p class="sp-dim">' + esc(sourceText(step)) + '</p></details>') + '</li>').join('') + '</ol>';
     }
     function coverageHTML(st) {
       if (!st.requirements.length) return '<section class="sp-panel"><h2>Checklist coverage</h2><p>The manual’s IV/piggyback heading is followed by IV push steps, so there are no secondary-infusion rows to match here. This station remains a clearly identified supplement pending faculty clarification.</p></section>';
@@ -134,7 +155,7 @@
           const picked = item.note.indexOf('pick:') === 0 ? item.note.slice(5) : '', cls = item.rating ? (o.id === step.id ? ' lp-right' : o.id === picked ? ' lp-wrong' : '') : '';
           return '<button type="button" class="lp-choice' + cls + '" data-performance="flow-pick" data-sid="' + esc(o.id) + '"' + (item.rating ? ' disabled' : '') + '>' + VIS.stepChip(o) + '<span class="lv-choice-text"><b>' + esc(o.title) + '</b><span class="lp-choice-detail">' + esc(firstSentence(o.action)) + '</span></span></button>';
         }).join('') + '</div>' +
-        (!item.rating ? '<div class="sp-row">' + B('Give me a small hint','flow-hint','',item.hint) + '</div>' : '<div class="sp-reveal"><p class="lp-verdict" role="status">' + (item.rating === 'independent' ? 'Correct' : item.rating === 'prompted' ? 'Correct, with a hint' : 'Not quite. The next step is:') + '</p><h2>' + esc(step.title) + '</h2>' + VIS.stepVisual(step) + picHTML(picFor(step), 'lp-pic lp-pic-answer') + '<p class="lp-where">' + esc('Step ' + (station.steps.findIndex(x => x.id === step.id) + 1) + ' of ' + station.steps.length + ' · ' + step.phase + ' phase') + '</p>' + sheetHTML(step) + explain(step) + optionsHTML(station, step, item.note.indexOf('pick:') === 0 ? item.note.slice(5) : '') + '</div>') +
+        (!item.rating ? '<div class="sp-row">' + B('Give me a small hint','flow-hint','',item.hint) + '</div>' : '<div class="sp-reveal"><p class="lp-verdict" role="status">' + (item.rating === 'independent' ? 'Correct' : item.rating === 'prompted' ? 'Correct, with a hint' : 'Not quite. The next step is:') + '</p><h2>' + esc(step.title) + '</h2>' + VIS.stepVisual(step) + picHTML(picFor(step), 'lp-pic lp-pic-answer') + '<p class="lp-where">' + esc('Step ' + (station.steps.findIndex(x => x.id === step.id) + 1) + ' of ' + station.steps.length + ' · ' + step.phase + ' phase') + '</p>' + sheetHTML(step) + breakdownHTML(station, step) + optionsHTML(station, step, item.note.indexOf('pick:') === 0 ? item.note.slice(5) : '') + '</div>') +
         '<div class="sp-row lp-bottom">' + B('Previous checkpoint','flow-prev','',f.index===0) + B(f.index===f.items.length-1 ? 'Finish next-step practice' : 'Next checkpoint','flow-next','',!item.rating) + link('Pause / practice home','#practice') + '</div></section>',true);
     }
     function runRoute(st) {

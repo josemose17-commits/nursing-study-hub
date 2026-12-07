@@ -19,7 +19,7 @@
       var due=progress[concept]&&progress[concept].due<=now;
       var facets=pending.length?pending:includeRepaired||due?Object.keys(bad):[];
       facets.forEach(function(facet){
-        var pool=bank.filter(function(q){return !q.aliasOf&&q.concept===concept&&(q.facet||q.concept)===facet&&['3','6','9','34'].indexOf(q.chapter)>=0;});
+        var pool=bank.filter(function(q){return !q.aliasOf&&q.concept===concept&&(q.facet||q.concept)===facet;});
         if(!pool.length)return;
         var activity=activities[facet];if(activity&&!seen[activity.id]){tasks.push(C.clone(activity));seen[activity.id]=true;}
         pool=pool.slice().sort(function(a,b){return (e.seen.indexOf(a.id)>=0?1:0)-(e.seen.indexOf(b.id)>=0?1:0)+(a.id===bad[facet].id?2:0)-(b.id===bad[facet].id?2:0);});

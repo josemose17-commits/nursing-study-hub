@@ -217,3 +217,9 @@ Progress is stored in the browser's localStorage, so it stays on the device and 
 - After every answer in Lab Check-offs (Next step, Test all steps, weak-step practice), the correct step is broken down: **What it is**, **What it’s for**, **Exactly how** (numbered actions), **Why it comes now** (with the step before and after), **If you skip it or get it wrong**, **Common mistakes**, what to say, and the checklist clarification.
 - **Why not the other choices**: each wrong option says why it is not next (already done N steps back, or what must happen first and how many steps later it belongs), plus what it is and what it is for.
 - The same breakdown is in each check-off’s step guide. Content lives in `data/checkoff-why/<check-off>.js` (154 steps); `tools/check_checkoff_why.js` requires every field for every step.
+
+## Review: learn first, then test (December 7, 2026)
+
+- Review in Exam 4 Class Review, Exam 5 Study and Final Study opens each weak topic on a **Learn it** card: the question you missed (or were unsure about), what you chose and why it is wrong, the right answer and why, then the topic’s teaching (what happens and why, what you notice, what the nurse does, how you know it helped, medications, chapter notes).
+- **I’ve got it · test me** then gives a **new question on the same idea** (it says so when a topic has only the question you missed). Next moves to the next weak topic. The step is saved, so a reload keeps your place.
+- Fixed: Review in Exam 5 Study and Final Study always said “Nothing due” because the planner only accepted Exam 4’s chapters.

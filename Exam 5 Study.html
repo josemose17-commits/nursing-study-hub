@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="_ds/nocturne-35f0a9b3-313f-4c7b-8efd-c00cd545fa18/styles.css?v=202610021900">
 <link rel="stylesheet" href="cj-view.css?v=202610311800">
 <link rel="stylesheet" href="mh.css?v=202611171305">
-<link rel="stylesheet" href="e4-diagnostic.css?v=202611181600">
+<link rel="stylesheet" href="e4-diagnostic.css?v=202612071440">
 <style>
   .e5-src { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 10px; border-radius: 18px; border: 1px solid var(--color-divider); background: var(--color-neutral-900); max-width: 640px; }
   .e5-src button { display: grid; gap: 2px; padding: 9px 8px; border: 0; border-radius: 14px; background: none; color: var(--color-neutral-300); font: inherit; font-size: 14px; font-weight: 600; line-height: 1.25; cursor: pointer; }
@@ -87,7 +87,7 @@ window.MH_CFG = { prefix: 'e5-', useGuide: false, diagnostic: true, diagnosticGl
 // Which questions to use: "mine" (default) = only the Exam 5 material; "all" = everything. Read before the concept layer.
 (function (W) { var v = null; try { v = W.localStorage.getItem('e5-question-source'); } catch (e) {} W.E5_SOURCE = v === 'all' ? 'all' : 'mine'; })(window);
 </script>
-<script src="data/e5-diagnostic.js?v=202612052145"></script>
+<script src="data/e5-diagnostic.js?v=202612071440"></script>
 <script>
 (function (W, D) {
   var box = document.getElementById('e5-src'); if (!box || !D) return;
@@ -110,9 +110,9 @@ window.MH_CFG = { prefix: 'e5-', useGuide: false, diagnostic: true, diagnosticGl
 <script src="e5-diagnostic-core.js?v=202612052230"></script>
 <script src="e5-review.js?v=202612071410"></script>
 <script src="data/option-why.js?v=202612051600"></script>
-<script src="e5-diagnostic.js?v=202612052145"></script>
+<script src="e5-diagnostic.js?v=202612071440"></script>
 <script src="mh.js?v=202612051600"></script>
-<script src="nav.js?v=202612071410"></script>
+<script src="nav.js?v=202612071440"></script>
 <script src="say.js?v=202611081800"></script>
 </body>
 </html>

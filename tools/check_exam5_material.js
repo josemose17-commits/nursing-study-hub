@@ -81,6 +81,9 @@ const R5 = require('../e5-review.js'), mq = { id: 'm1', concept: 'mdd', facet: '
 const planned = R5.plan([mq, Object.assign({}, mq, { id: 'm2' })], { mdd: { events: [{ id: 'm1', facet: 'mdd', ok: false, at: 1 }], seen: ['m1'], missedIds: ['m1'] } }, {}, false, 2);
 assert(planned.length >= 1 && planned.every(q => q.chapter === 'mood'), 'Review plans Exam 5 misses');
 for (const f of ['e4-review.js', 'e5-review.js', 'ef-review.js']) assert(!/'3','6','9','34'/.test(read(f)), f + ' has no hard-coded Exam 4 chapters');
+// Review teaches before it tests: a weak topic opens on what you missed and the Learn content, then a new question.
+for (const f of ['e4-diagnostic.js', 'e5-diagnostic.js', 'ef-diagnostic.js']) { const t = read(f);
+  assert(/function learnFirst\(/.test(t) && /if\(lc&&!it&&!w\.selected\.length&&!w\.learned\)return learnFirst/.test(t) && /a==='review-learned'/.test(t) && /Step 2 of 2 · Test it/.test(t), f + ' Review: learn first, then test'); }
 const study = read('Exam 5 Study.html');
 assert(/id="e5-src"/.test(study) && /data-src="mine" aria-pressed="true"/.test(study) && /data-src="all"/.test(study), 'Exam 5 Study has the material / Everything switch');
 assert(/W\.E5_SOURCE = v === 'all' \? 'all' : 'mine'/.test(study), 'material only is the default');

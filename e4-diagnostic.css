@@ -84,3 +84,7 @@ button.ed-card:hover { border-color: #7bdab0; background: #143325; }
   .ed-toolbar .pill { max-width: 100%; white-space: normal; }
 }
 @media(prefers-reduced-motion: reduce) { .ed-panel * { scroll-behavior: auto; } }
+
+/* Review: learn first, then test. */
+.ed-missed { border-left: 3px solid #e2685b; padding: 4px 0 4px 12px; margin: 12px 0; }
+.ed-missed p { margin: 6px 0; }

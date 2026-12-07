@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 const assert=require('node:assert/strict'),C=require('../e4-diagnostic-core'),R=require('../e4-review');
-const {storage,element,app}=require('./e4-test-page'),clone=C.clone,KEY='e4-diagnostic-review';
+const {storage,element,app:page}=require('./e4-test-page'),clone=C.clone,KEY='e4-diagnostic-review';
+// Review now opens each weak topic on a learn card (what you missed + the teaching) before the question. These checks
+// are about the questions, so tap "I’ve got it · test me" whenever the card is showing; learnCards counts them.
+let learnCards=0;const onLearn=a=>{if(a.el.innerHTML.includes('data-d="review-learned"')){assert(a.el.innerHTML.includes('Step 1 of 2 · Learn it'));learnCards++;a.click('review-learned');}};
+function app(ls,h){const a=page(ls,h),click=a.click.bind(a);onLearn(a);a.click=(act,id)=>{click(act,id);if(act!=='review-learned')onLearn(a);};return a;}
 const base=app(),controller=base.W.E4Diagnostic.create({root:element(),storage:storage(),questions:base.W.MH_Q,topics:base.W.MH_TOPICS,navigate(){},rerender(){}}),bank=clone(controller.bank);
 function report(q,id='original',at=1000){return {id,finishedAt:at,total:1,score:0,questions:[q.id],misses:[q.id],kind:'diagnostic',items:[{q:clone(q),selected:[q.opts.findIndex((_,k)=>!C.answer(q).includes(k))],ok:false,confidence:'sure',at}]};}
 function seed(q,extra={}){return storage(Object.assign({'e4-report-original':JSON.stringify(report(q)),'e4-report-index':'["original"]'},extra));}
@@ -67,3 +71,4 @@ ls=seed(receptor);a=app(ls,'#review');const set=ls.setItem;ls.setItem=(k,v)=>{if
 // requires the old reveal/self-rate/transfer sequence.
 ls=seed(receptor);a=app(ls,'#recall-receptors');assert(a.el.innerHTML.includes('Work through your misses'));noWriting(a);
 console.log('✓ One-place Review: 9 match/order activities, tap-to-grade cases, exact SATA, mid-activity reload, chapter projection, objective spacing once per round, independent Test draft, immutable reports, backup/quota recovery and legacy links.');
+assert(learnCards>0,'Review shows the learn card before the question');

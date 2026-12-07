@@ -101,12 +101,14 @@
     function reviewHome(focus){
       ensureReview();if(focus&&(!R.current(review,prefs.chapters)||R.current(review,prefs.chapters).concept!==focus))focusReview(focus);
       var q=R.current(review,prefs.chapters),chosen=review.tasks.filter(function(q){return prefs.chapters.indexOf(q.chapter)>=0;}),done=chosen.filter(function(q){return R.result(review,q.id);}).length;
-      var head='<div class="kicker">Review</div><h2>Work through your misses</h2><p>Tap an answer, match a connection or put steps in order. Feedback appears here; Next keeps you in the same queue.</p>'+storageHtml();
+      var head='<div class="kicker">Review</div><h2>Work through your misses</h2><p>Each weak topic: <b>learn it</b> first (what you missed, why, and the idea behind it), then <b>test it</b> with a new question. Next moves to your next weak topic.</p>'+storageHtml();
       if(!q){
         flushReview();var pending=reviewTasks().filter(function(q){return prefs.chapters.indexOf(q.chapter)>=0;}).length;
         return '<section class="glass ed-panel ed-review">'+head+'<div class="ed-prompt"><h3>'+(chosen.length?'This round is complete':'Nothing due for these chapters')+'</h3><p>'+done+' activities completed. '+(pending?'Connections that need another attempt remain in your history.':'Your reports and repaired history stay available below.')+'</p>'+(pending?button('review-again','Continue practice',null,'mh-btn'):'')+'</div>'+reviewOptions()+'</section>';
       }
       var w=R.work(review,q),it=R.result(review,q.id),body='',type=q.reviewType;persistReview();
+      // Learn first: a weak topic opens on what you missed and the teaching behind it; the question comes after.
+      var lc=byConcept[q.concept],miss=lastMiss(q.concept);if(lc&&!it&&!w.selected.length&&!w.learned)return learnFirst(q,lc,miss,head,done,chosen.length);
       if(type==='match'){
         body='<p class="ed-note">Match '+Math.min(w.selected.length+1,q.matchPrompts.length)+' of '+q.matchPrompts.length+'. The activity checks itself after the last match.</p>';
         if(!it)body+='<h3 class="ed-review-focus">'+md(q.matchPrompts[w.selected.length])+'</h3><div class="mh-opts">'+w.order.map(function(k){return '<button class="mh-opt" data-d="review-pick" data-id="'+k+'">'+md(q.matchChoices[k])+'</button>';}).join('')+'</div>';
@@ -118,7 +120,16 @@
         body='<p class="ed-note">'+(Array.isArray(q.a)?'Select all that apply, then check your choices.':'Tap one answer to check it.')+'</p><div class="mh-opts">'+w.order.map(function(k){var chose=w.selected.indexOf(k)>=0,right=C.answer(q).indexOf(k)>=0;return '<button class="mh-opt'+(it?(right?' right':chose?' wrong':''):chose?' sel':'')+'" data-d="review-pick" data-id="'+k+'" aria-pressed="'+chose+'"'+(it?' disabled':'')+'>'+md(q.opts[k])+'</button>';}).join('')+'</div>';
         if(!it&&Array.isArray(q.a))body+='<button class="mh-btn" data-d="review-check"'+(!w.selected.length?' disabled':'')+'>Check choices</button>';
       }
-      return '<section class="glass ed-panel ed-review">'+head+'<div class="ed-question-top"><span>'+done+' of '+chosen.length+' activities answered</span><span>'+esc(D.groupName(q.chapter))+'</span></div><h3>'+esc(byConcept[q.concept]&&byConcept[q.concept].title||'Practice')+'</h3><h2 class="ed-stem">'+md(q.stem)+'</h2>'+body+(it?reviewFeedback(q,it)+'<div class="ed-review-nav">'+button('review-next','Next →',null,'mh-btn')+'</div>':'')+reviewOptions()+'</section>';
+      return '<section class="glass ed-panel ed-review">'+head+'<div class="ed-question-top"><span>'+done+' of '+chosen.length+' activities answered</span><span>'+esc(D.groupName(q.chapter))+'</span></div><h3>'+esc(byConcept[q.concept]&&byConcept[q.concept].title||'Practice')+'</h3>'+(lc?'<p class="ed-note"><b>Step 2 of 2 · Test it.</b> '+(miss&&miss.q.id===q.id?'The same question you missed: this topic has no other question yet.':'A new question on the same idea.')+'</p>':'')+'<h2 class="ed-stem">'+md(q.stem)+'</h2>'+body+(it?reviewFeedback(q,it)+'<div class="ed-review-nav">'+button('review-next','Next →',null,'mh-btn')+'</div>':'')+reviewOptions()+'</section>';
+    }
+    function lastMiss(id){var best=null,add=function(it,at){if(it&&it.q&&it.q.concept===id&&(!it.ok||it.confidence==='unsure')&&(!best||at>=best.at))best={q:it.q,selected:it.selected,ok:it.ok,at:at};};
+      reports().forEach(function(r){(r.items||[]).forEach(function(it){add(it,Number.isFinite(it.at)?it.at:r.finishedAt);});});if(session&&!session.report)session.items.forEach(function(it){add(it,it.at||0);});return best;}
+    function learnFirst(q,c,miss,head,done,total){
+      var mq=miss&&miss.q,picked=mq&&Array.isArray(miss.selected)?miss.selected:[],right=mq?C.answer(mq):[];
+      return '<section class="glass ed-panel ed-review">'+head+'<div class="ed-question-top"><span>'+done+' of '+total+' activities answered</span><span>Step 1 of 2 · Learn it</span></div><h2>'+esc(c.title)+'</h2>'+
+        (mq?'<section class="ed-missed"><h3>'+(miss.ok?'What you were unsure about':'What you missed')+'</h3><p class="ed-stem">'+md(mq.stem)+'</p>'+(picked.length?'<p><b>You chose:</b> '+picked.map(function(k){return md(mq.opts[k]);}).join(' · ')+'</p>'+picked.filter(function(k){return right.indexOf(k)<0;}).map(function(k){return mq.optionWhy&&mq.optionWhy[k]?'<p><b>Why that is wrong:</b> '+md(mq.optionWhy[k])+'</p>':'';}).join(''):'')+
+          '<p><b>Right answer:</b> '+right.map(function(k){return md(mq.opts[k]);}).join(' · ')+'</p><p><b>Why:</b> '+md(mq.why)+'</p></section>':'')+
+        '<h3>Learn the idea behind it</h3>'+teach(c,true)+'<div class="ed-review-nav">'+button('review-learned','I’ve got it · test me',null,'mh-btn')+'</div>'+reviewOptions()+'</section>';
     }
     function recordReview(item){
       if(!item)return;var h=store.read('e5-test',{});(h[item.q.id]=h[item.q.id]||[]).push(item.ok?1:0);h[item.q.id]=h[item.q.id].slice(-5);store.write('e5-test',h);
@@ -158,6 +169,7 @@
         if(session.i<qs.length){session.order=qs[session.i].opts.map(function(_,i){return i;});if(!legacySession.answered){session.selected=(legacySession.sel||[]).filter(function(k){return Number.isInteger(k)&&k>=0&&k<qs[session.i].opts.length;});if(Array.isArray(legacySession.order)&&legacySession.order.length===session.order.length&&new Set(legacySession.order).size===session.order.length)session.order=legacySession.order.slice();}}
         persist();store.write('e5-diagnostic-legacy-converted',true);nav('test');
       }
+      else if(a==='review-learned'){var lq=R.current(ensureReview(),prefs.chapters);if(lq){R.work(review,lq).learned=true;persistReview();}nav('review');}
       else if(a==='review-pick'){var q=R.current(ensureReview(),prefs.chapters);if(q){recordReview(R.pick(review,q,+id));persistReview();}options.rerender();}
       else if(a==='review-check'){var q=R.current(ensureReview(),prefs.chapters);if(q)recordReview(R.check(review,q));options.rerender();}
       else if(a==='review-undo'){var q=R.current(ensureReview(),prefs.chapters);if(q){R.undo(review,q);persistReview();}options.rerender();}

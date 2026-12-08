@@ -161,7 +161,7 @@
     var s = k.replace(/es$/, ''), t = k.replace(/s$/, '');
     return E[s] || E[t] || null;
   }
-  function meaning(e) { var k = e.term.toLowerCase(), M = DEF[k] || DEF[k.replace(/e?s$/, '')] || {}; return M.see && DEF[M.see] ? Object.assign({ main: M.see }, DEF[M.see], M.full ? { full: M.full } : {}) : M; }
+  function meaning(e) { var k = e.term.toLowerCase(), M = DEF[k] || DEF[k.replace(/e?s$/, '')] || {}; return M.see && DEF[M.see] ? Object.assign({ main: M.see }, DEF[M.see], M.full ? { full: M.full } : {}, M.drug ? { drug: M.drug } : {}, M.drug3 ? { drug3: M.drug3 } : {}) : M; }
   function loadWordParts() {
     if (document.getElementById('word-parts-data') || window.WordParts) return;
     var base = location.pathname.indexOf('/offline/') >= 0 ? '../' : '', version = SRC.split('?v=')[1] || '1';

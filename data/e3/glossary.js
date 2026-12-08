@@ -516,7 +516,7 @@ window.GLOSSARY = [].concat([
  ["MNA (Mini Nutritional Assessment)", ["MNA", "ini Nutritional"], "A short screening form for older adults that scores eating, weight loss, mobility, stress, BMI and more to find malnutrition."],
  ["Anthropometric measurements", ["nthropometric"], "Body measurements \u2014 height, weight, BMI, skinfolds, arm and calf circumference \u2014 used to judge nutrition."],
  ["Prealbumin / transferrin", ["realbumin", "ransferrin"], "Blood proteins made by the liver that fall when protein intake is poor; prealbumin changes within days, faster than albumin."],
- ["Tube feeding (TEN)", ["TEN", "tube feeding"], "Liquid formula given through a tube into the stomach or small intestine when a person can\u2019t eat enough by mouth."],
+ ["Tube feeding (TEN)", ["TEN", "tube feeding"], "Liquid formula given through a tube into the stomach or small intestine when a person can\u2019t eat enough by mouth. (In drug-reaction notes, SJS/TEN means toxic epidermal necrolysis, a severe skin reaction.)"],
  ["Bolus, continuous and cyclic feeding", ["olus feeding", "ontinuous feeding", "yclic feeding"], "Ways to run a tube feeding: a set amount every few hours (bolus), nonstop by pump (continuous), or nonstop with a daily break of 6 hours or more (cyclic)."],
  ["Gastric residual", ["esidual"], "Formula left in the stomach, drawn back with a syringe to see whether the stomach is emptying; a large amount means slow or stop the feeding."],
  ["PEG tube", ["PEG tube", "astrostomy", "PEG/J"], "A feeding tube placed through the abdominal wall into the stomach with an endoscope, for long-term feeding. Rotate it daily; if it won\u2019t turn, report it."],

@@ -87,7 +87,10 @@ DICT.entries.forEach(d => {
   if (!have.has(k) && !inAdd.has(k)) { add.push([d.term, re, sayIt]); inAdd.add(k); }
   d.aliases.forEach(({ name: a, full: afull }) => {
     const ak = a.toLowerCase(), aAbbr = /[A-Z].*[A-Z]/.test(a) && !/\s/.test(a);
-    if (!def[ak] || !(def[ak].def || def[ak].full) || afull) def[ak] = Object.assign({ see: k }, afull ? { full: afull } : {});
+    // The entry's meaning is written to cover every one of its names, so it replaces an older one-line meaning
+    // (diaphoresis, Narcan) — but a link to a drug card is kept.
+    const old = def[ak] || {};
+    if (!old.s) def[ak] = Object.assign({ see: k }, afull ? { full: afull } : {}, old.drug ? { drug: old.drug } : {}, old.drug3 ? { drug3: old.drug3 } : {});
     if (!have.has(ak) && !inAdd.has(ak)) { add.push(aAbbr ? [a, letters(a).join('-').toUpperCase(), letters(a).join(' ').toUpperCase() + (afull ? ', ' + afull : '')] : [a, '', ak]); inAdd.add(ak); }
   });
 });

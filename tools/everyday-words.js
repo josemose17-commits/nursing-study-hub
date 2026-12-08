@@ -14,6 +14,6 @@ present put rate read real rest right room run said same say see seem set shift 
 so some sound start state stay step still stop such sure take tell than that the their them then there these 
 they thing think this those three through time to too try turn two typical atypical under up us use very want 
 was water way we well were what when where which while who why will with word work would year yes yet you your 
-abstract restriction restricting erosion compensation resistance controller prep pacing fits ten cat buttons 
+abstract restriction restricting erosion controller prep fits ten cat buttons 
 blocked
 active basal buffer button complement controller dominant gauge generic irritant plaque shunt strangulation vest versed`.split(/\s+/).filter(Boolean));

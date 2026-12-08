@@ -223,3 +223,15 @@ Progress is stored in the browser's localStorage, so it stays on the device and 
 - Review in Exam 4 Class Review, Exam 5 Study and Final Study opens each weak topic on a **Learn it** card: the question you missed (or were unsure about), what you chose and why it is wrong, the right answer and why, then the topic’s teaching (what happens and why, what you notice, what the nurse does, how you know it helped, medications, chapter notes).
 - **I’ve got it · test me** then gives a **new question on the same idea** (it says so when a topic has only the question you missed). Next moves to the next weak topic. The step is saved, so a reload keeps your place.
 - Fixed: Review in Exam 5 Study and Final Study always said “Nothing due” because the planner only accepted Exam 4’s chapters.
+
+## Every word explained (December 8, 2026)
+
+- **📖 Words** (the speaker button, bottom right) opens a sheet listing every explained word **on screen now** or on the **whole page**, plus a search box to look up any word. Each word opens a full breakdown: **what it means**, its **word parts**, **how it shows up**, **why it matters · what the nurse does**, and **don’t mix it up with**, plus its drug card when it has one. Tap 🔊 to hear it.
+- Every concept card in Exam 5 Study and Final Study ends with **📖 Words on this card**, the same breakdown for each word on that card.
+- Tapping any highlighted word still opens its popup. If you tap a short form or another form of a word (EPS, akathisias), the popup says which entry explains it.
+- Content for the full breakdowns lives in `tools/dict-src/*.js`, one file per topic, with the format explained in `tools/dict-src/index.js`. Topics so far: psychosis and antipsychotics, eating disorders, children, trauma and somatic disorders, substance use, mood disorders and mood drugs, and safety and legal. Word parts for those words are in the same files.
+- Every word that already had a meaning anywhere on the site (glossaries, drug cards, abbreviations) can now be tapped. The only exceptions are everyday words that would show the wrong meaning in ordinary sentences, like “shift change” or “pacing the hall”. Those are listed in `tools/everyday-words.js`.
+- `node tools/build_words.js && node tools/build_word_parts.js` rebuilds the data. `tools/check_dictionary.js` checks every entry:
+  - each entry has a meaning, how it shows up, what the nurse does, look-alikes and a pronunciation;
+  - no everyday word is used as a name;
+  - the built data is current.

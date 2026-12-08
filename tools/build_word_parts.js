@@ -2,6 +2,15 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const root=path.join(__dirname,'..'), read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const src=require('./word-parts-src.js'), ctx=vm.createContext({window:{}});
 const learnTerms=require('./learn-terms.js');
+// Word parts for the full-breakdown dictionary (tools/dict-src): parts as 'id=meaning' or 'id:surface=meaning', splits as 'a+b+c'.
+const DICT=require('./dict-src/index.js').load();
+for(const group of DICT.parts)for(const [role,rows]of Object.entries(group))for(const row of rows.split('|')){
+  const [head,...rest]=row.split('='),meaning=rest.join('=').trim(),[id,surface]=head.trim().split(':');
+  if(!id||!meaning)throw Error('Bad dictionary part: '+row);
+  const prev=src.parts[id];if(prev&&(prev.meaning!==meaning||prev.role!==role))throw Error('Dictionary part '+id+' already means '+prev.role+' "'+prev.meaning+'"; give the new one its own id (id:surface=meaning)');
+  src.parts[id]=Object.assign({role,meaning},surface?{surface}:{});
+}
+for(const [term,list]of Object.entries(DICT.splits)){const prev=src.splits[term]||learnTerms.splits[term];if(prev&&prev.join('+')!==list)throw Error('Different split already exists for '+term+': '+prev.join('+'));src.splits[term]=list.split('+');}
 Object.assign(src.splits,learnTerms.splits);
 src.stems.push(...learnTerms.stems);
 const learnedDefinitions={...learnTerms.definitions,...learnTerms.medications};
@@ -39,7 +48,7 @@ const text=ctx.window.INFO_TOPICS.filter(t=>['45','46','47','53','55','56'].incl
 const terms={};
 const all=new Set([...Object.keys(words),...Object.keys(src.extra),...Object.keys(splits),...Object.keys(stemByName)]);
 for(const term of [...all].sort()){
-  const w=words[term]||{}, full=knownAbbr[term]||w.full||spokenFull[term]||'', stem=stemByName[term], medication=genericNames.has(term), brand=brandNames.has(term)&&!medication&&!knownAbbr[term];
+  const w0=words[term]||{}, w=w0.see?{def:(words[w0.see]||{}).def||''}:w0, full=knownAbbr[term]||w.full||spokenFull[term]||'', stem=stemByName[term], medication=genericNames.has(term), brand=brandNames.has(term)&&!medication&&!knownAbbr[term];
   let type='unsegmented', note='No verified split has been added here. This does not mean the term has no word parts.';
   let pieces=splits[term]||null;
   if(!pieces&&term.endsWith('s')&&splits[term.slice(0,-1)])pieces=splits[term.slice(0,-1)].concat({text:'s',role:'inflection',meaning:'plural ending'});

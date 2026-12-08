@@ -93,6 +93,14 @@ DICT.entries.forEach(d => {
     if (!old.s) def[ak] = Object.assign({ see: k }, afull ? { full: afull } : {}, old.drug ? { drug: old.drug } : {}, old.drug3 ? { drug3: old.drug3 } : {});
     if (!have.has(ak) && !inAdd.has(ak)) { add.push(aAbbr ? [a, letters(a).join('-').toUpperCase(), letters(a).join(' ').toUpperCase() + (afull ? ', ' + afull : '')] : [a, '', ak]); inAdd.add(ak); }
   });
+  // Erb’s point / Erb's point: pages use both apostrophes, so each name gets its twin.
+  [d.term].concat(d.aliases.map(x => x.name)).forEach(a => {
+    if (!/['’]/.test(a)) return;
+    const tw = a.indexOf('’') >= 0 ? a.replace(/’/g, "'") : a.replace(/'/g, '’'), tk = tw.toLowerCase();
+    if (def[tk] || have.has(tk) || inAdd.has(tk)) return;
+    const twinOf = add.find(x => x[0].toLowerCase() === a.toLowerCase());
+    def[tk] = { see: k }; add.push([tw, twinOf ? twinOf[1] : '', tk]); inAdd.add(tk);
+  });
 });
 // Every other word that has a meaning can be tapped too, except everyday words whose ordinary use would show the wrong
 // meaning (tools/everyday-words.js: shift, pacing, "amyloid plaques"…) and heading fragments that never appear in a
